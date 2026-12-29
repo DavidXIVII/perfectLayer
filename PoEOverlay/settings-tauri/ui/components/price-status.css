@@ -1,0 +1,20 @@
+.price-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.price-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #e8b763;
+}
+
+.price-status[data-state="current"]::before { background: #a9c48e; }
+.price-status[data-state="unavailable"]::before { background: #ef9285; }

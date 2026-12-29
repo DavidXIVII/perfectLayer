@@ -1,0 +1,15 @@
+@font-face {
+  font-family: Alegreya;
+  src: url("./art/alegreya-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Alegreya;
+  src: url("./art/alegreya-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+:root { --item-serif: Alegreya, Georgia, serif; }

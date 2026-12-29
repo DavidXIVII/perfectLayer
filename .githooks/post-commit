@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "$(git config --bool --get overlay.runAfterCommit || true)" = true ]; then
+    root=$(git rev-parse --show-toplevel)
+    script=$(cygpath -w "$root/scripts/run-windows.ps1")
+    if ! powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script"; then
+        printf '%s\n' 'Commit saved. Windows build or restart failed. See the error above.' >&2
+        exit 1
+    fi
+fi

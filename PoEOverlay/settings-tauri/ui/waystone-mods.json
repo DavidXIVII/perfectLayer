@@ -1,0 +1,230 @@
+﻿{
+    "source":  "https://data.poe.re/generated/poe2/1.0.1.2.2/waystone/Generated.Waystone.ENGLISH.min.json",
+    "credit":  "https://poe2.re/waystone",
+    "mods":  [
+                 {
+                     "id":  1518963479,
+                     "affix":  "prefix",
+                     "name":  "Destructive",
+                     "text":  "Monsters have (80-300)% increased Critical Hit Chance / Monsters have +(11-30)% Critical Damage Bonus",
+                     "pattern":  "nu"
+                 },
+                 {
+                     "id":  683350088,
+                     "affix":  "prefix",
+                     "name":  "Fleeting",
+                     "text":  "Monsters have (10-15)% increased Attack, Cast and Movement Speed",
+                     "pattern":  "k,"
+                 },
+                 {
+                     "id":  -1430091794,
+                     "affix":  "prefix",
+                     "name":  "Frostbitten",
+                     "text":  "Monsters deal (5-24)% of Damage as Extra Cold",
+                     "pattern":  "col"
+                 },
+                 {
+                     "id":  -1307791168,
+                     "affix":  "prefix",
+                     "name":  "Impacting",
+                     "text":  "Monsters have (50-110)% increased Stun Buildup",
+                     "pattern":  "bui"
+                 },
+                 {
+                     "id":  -1427494180,
+                     "affix":  "prefix",
+                     "name":  "Infernal",
+                     "text":  "Monsters deal (5-24)% of Damage as Extra Fire",
+                     "pattern":  "fir"
+                 },
+                 {
+                     "id":  1411067874,
+                     "affix":  "suffix",
+                     "name":  "of Buffering",
+                     "text":  "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield",
+                     "pattern":  "f m"
+                 },
+                 {
+                     "id":  -1463814744,
+                     "affix":  "suffix",
+                     "name":  "of Drought",
+                     "text":  "Players gain (35-20)% reduced Flask Charges",
+                     "pattern":  "sk"
+                 },
+                 {
+                     "id":  -668086108,
+                     "affix":  "suffix",
+                     "name":  "of Enduring",
+                     "text":  "Monsters are Armoured",
+                     "pattern":  "oure"
+                 },
+                 {
+                     "id":  -1497188554,
+                     "affix":  "suffix",
+                     "name":  "of Enfeebling",
+                     "text":  "Players are periodically Cursed with Enfeeble",
+                     "pattern":  "eble"
+                 },
+                 {
+                     "id":  -1291605512,
+                     "affix":  "suffix",
+                     "name":  "of Erosion",
+                     "text":  "Players are periodically Cursed with Elemental Weakness",
+                     "pattern":  "kn"
+                 },
+                 {
+                     "id":  876824218,
+                     "affix":  "suffix",
+                     "name":  "of Evasion",
+                     "text":  "Monsters are Evasive",
+                     "pattern":  "siv"
+                 },
+                 {
+                     "id":  887697611,
+                     "affix":  "suffix",
+                     "name":  "of Exposure",
+                     "text":  "-(10-3)% maximum Player Resistances",
+                     "pattern":  "% ma"
+                 },
+                 {
+                     "id":  1346756180,
+                     "affix":  "suffix",
+                     "name":  "of Fatigue",
+                     "text":  "Players have (30-15)% less Cooldown Recovery Rate",
+                     "pattern":  "wn"
+                 },
+                 {
+                     "id":  -1698573306,
+                     "affix":  "suffix",
+                     "name":  "of Flames",
+                     "text":  "Area has patches of Ignited Ground",
+                     "pattern":  "gn"
+                 },
+                 {
+                     "id":  2039236504,
+                     "affix":  "suffix",
+                     "name":  "of Hexwarding",
+                     "text":  "(50-20)% less effect of Curses on Monsters",
+                     "pattern":  "ses"
+                 },
+                 {
+                     "id":  -1718797825,
+                     "affix":  "suffix",
+                     "name":  "of Obstruction",
+                     "text":  "Monsters take (15-30)% reduced Extra Damage from Critical Hits",
+                     "pattern":  "tak"
+                 },
+                 {
+                     "id":  1716791865,
+                     "affix":  "suffix",
+                     "name":  "of Overpowering",
+                     "text":  "Monster have (60-130)% increased Elemental Ailment Application",
+                     "pattern":  "pp"
+                 },
+                 {
+                     "id":  2071181624,
+                     "affix":  "suffix",
+                     "name":  "of Shocking",
+                     "text":  "Area has patches of Shocked Ground",
+                     "pattern":  "cke"
+                 },
+                 {
+                     "id":  1606482166,
+                     "affix":  "suffix",
+                     "name":  "of Sleet",
+                     "text":  "Area has patches of Chilled Ground",
+                     "pattern":  "chi"
+                 },
+                 {
+                     "id":  -194879968,
+                     "affix":  "suffix",
+                     "name":  "of Slowing",
+                     "text":  "Players are periodically Cursed with Temporal Chains",
+                     "pattern":  "emp"
+                 },
+                 {
+                     "id":  -1596647297,
+                     "affix":  "suffix",
+                     "name":  "of Smothering",
+                     "text":  "Players have (40-20)% less Recovery Rate of Life and Energy Shield",
+                     "pattern":  "f l"
+                 },
+                 {
+                     "id":  570723712,
+                     "affix":  "suffix",
+                     "name":  "of the Prism",
+                     "text":  "+(20-40)% Monster Elemental Resistances",
+                     "pattern":  "r el"
+                 },
+                 {
+                     "id":  899028336,
+                     "affix":  "suffix",
+                     "name":  "of the Unwavering",
+                     "text":  "Monsters have (30-79)% increased Stun Threshold / Monsters have (30-79)% increased Ailment Threshold",
+                     "pattern":  "hr"
+                 },
+                 {
+                     "id":  1082183842,
+                     "affix":  "prefix",
+                     "name":  "Painful",
+                     "text":  "(5-24)% increased Monster Damage",
+                     "pattern":  "mage$"
+                 },
+                 {
+                     "id":  -834332200,
+                     "affix":  "prefix",
+                     "name":  "Penetrating",
+                     "text":  "Monster Damage Penetrates (6-16)% Elemental Resistances",
+                     "pattern":  "tes"
+                 },
+                 {
+                     "id":  -1157042950,
+                     "affix":  "prefix",
+                     "name":  "Precise",
+                     "text":  "Monsters have (10-50)% increased Accuracy Rating",
+                     "pattern":  "cc"
+                 },
+                 {
+                     "id":  -1389952336,
+                     "affix":  "prefix",
+                     "name":  "Profane",
+                     "text":  "Monsters deal (5-24)% of Damage as Extra Chaos",
+                     "pattern":  "a ch"
+                 },
+                 {
+                     "id":  1140153707,
+                     "affix":  "prefix",
+                     "name":  "Puncturing",
+                     "text":  "Monsters have (5-25)% chance to inflict Bleeding on Hit",
+                     "pattern":  "nfl"
+                 },
+                 {
+                     "id":  -1062239040,
+                     "affix":  "prefix",
+                     "name":  "Shattering",
+                     "text":  "Monsters Break Armour equal to (15-45)% of Physical Damage dealt",
+                     "pattern":  "eq"
+                 },
+                 {
+                     "id":  345823526,
+                     "affix":  "prefix",
+                     "name":  "Thunderous",
+                     "text":  "Monsters deal (5-24)% of Damage as Extra Lightning",
+                     "pattern":  "tn"
+                 },
+                 {
+                     "id":  1760181301,
+                     "affix":  "prefix",
+                     "name":  "Tough",
+                     "text":  "(10-30)% more Monster Life",
+                     "pattern":  "fe$"
+                 },
+                 {
+                     "id":  -357737163,
+                     "affix":  "prefix",
+                     "name":  "Venomous",
+                     "text":  "Monsters have (13-40)% chance to Poison on Hit",
+                     "pattern":  "ois"
+                 }
+             ]
+}

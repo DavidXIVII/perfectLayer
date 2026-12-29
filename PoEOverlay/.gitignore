@@ -1,0 +1,4 @@
+/target/
+/gen/
+/.poe-overlay/
+/__pycache__/

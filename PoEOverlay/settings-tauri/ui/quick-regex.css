@@ -1,0 +1,22 @@
+:root { color-scheme: dark; font: 14px/1.35 "Segoe UI", sans-serif; color: #f2e6ce; background: #191816; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.quick-panel { display: flex; flex-direction: column; min-height: 100dvh; border: 1px solid #917446; }
+.quick-panel header { display: flex; align-items: center; justify-content: space-between; min-height: 37px; border-bottom: 1px solid #53422e; }
+.quick-panel h1 { flex: 1; min-width: 0; margin: 0; padding: 6px 12px; color: #e8c991; font: 700 16px Georgia, serif; overflow-wrap: anywhere; }
+#close-quick { align-self: stretch; min-width: 36px; border: 0; background: transparent; font-size: 20px; }
+#quick-searches { display: grid; padding: 2px 8px; max-height: calc(100dvh - 38px); overflow: auto; }
+#quick-searches button { min-height: 34px; padding: 4px 5px; border: 0; border-bottom: 1px solid #382f27; background: transparent; text-align: left; overflow-wrap: anywhere; }
+#quick-searches button:last-child { border-bottom: 0; }
+#quick-searches button:hover, #close-quick:hover { background: #53422e; }
+#quick-searches button[data-copied] { color: #e9cca0; background: #34281e; }
+.quick-drag-handle { cursor: move; user-select: none; touch-action: none; }
+.quick-drag-handle img { pointer-events: none; }
+.quick-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.clipboard-buffer { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+.quick-art { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.quick-overlay-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.quick-overlay-choice span:last-child { color: #e8c991; flex: none; }
+button:focus-visible { outline: 2px solid #edc58e; outline-offset: -2px; }
+.quick-panel p { margin: 8px; }

@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      release_version:
+        value: ${{ jobs.windows.outputs.release_version }}
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows checks
+    runs-on: windows-2025
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
+    steps:
+      - name: Check out source
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Set up Rust
+        id: toolchain
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Release automation tests
+        id: release_tests
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: node --test scripts/release.test.mjs
+      - name: Identify stable release build
+        id: version
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $version = node scripts/release.mjs --build-version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($version -match '^[0-9]+\.[0-9]+\.[0-9]+$') {
+            "release_version=$version" >> $env:GITHUB_OUTPUT
+          }
+      - name: Build and test Rust application
+        id: rust_tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: |
+          cargo build --manifest-path PoEOverlay/Cargo.toml --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path PoEOverlay/Cargo.toml --locked
+      - name: Ritual replay tests
+        id: replay_tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        shell: pwsh
+        run: ./PoEOverlay/tools/replay-ritual.ps1 -SelfTest
+      - name: Install Settings test dependencies
+        id: npm_ci
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: npm ci --prefix PoEOverlay/settings-tauri
+      - name: Settings preview tests
+        id: settings_tests
+        if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
+        run: npm test --prefix PoEOverlay/settings-tauri
+      - name: Settings browser tests
+        id: browser_tests
+        if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
+        run: npm run test:browser --prefix PoEOverlay/settings-tauri
+      - name: Build GitHub Pages preview
+        id: pages_build
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: node scripts/build-pages.mjs
+      - name: Report check results
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          CHECK_STEPS: ${{ toJSON(steps) }}
+        run: |
+          $steps = $env:CHECK_STEPS | ConvertFrom-Json -AsHashtable
+          $checks = [ordered]@{
+            checkout = 'Source checkout'
+            node = 'Node.js setup'
+            toolchain = 'Rust setup'
+            release_tests = 'Release automation tests'
+            version = 'Build version'
+            rust_tests = 'Rust application build and tests'
+            replay_tests = 'Ritual replay tests'
+            npm_ci = 'Settings dependencies'
+            settings_tests = 'Settings preview tests'
+            browser_tests = 'Settings browser tests'
+            pages_build = 'GitHub Pages preview'
+          }
+          $report = @(
+            '## CompanionIO CI report'
+            ''
+            '| Check | Result |'
+            '| --- | --- |'
+            foreach ($check in $checks.GetEnumerator()) {
+              $result = switch ($steps[$check.Key].outcome) {
+                'success' { 'Passed' }
+                'failure' { '**Failed**' }
+                'cancelled' { 'Cancelled' }
+                default { 'Skipped' }
+              }
+              "| $($check.Value) | $result |"
+            }
+            ''
+            "Open the [workflow logs]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID) for the command output and failing assertions."
+          )
+          $report >> $env:GITHUB_STEP_SUMMARY

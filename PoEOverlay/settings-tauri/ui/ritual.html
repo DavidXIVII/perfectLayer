@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ritual rewards preview</title>
+  <link rel="stylesheet" href="./typography.css">
+  <link rel="stylesheet" href="./ritual-preview.css">
+  <link rel="stylesheet" href="./components/price-status.css">
+  <link rel="stylesheet" href="./ritual-rewards.css">
+  <link rel="stylesheet" href="./ritual-item-tooltip.css">
+  <script type="module" src="./ritual-preview.js"></script>
+</head>
+<body>
+  <main>
+    <header class="preview-heading" hidden>
+      <h1>Ritual preview</h1>
+    </header>
+    <div class="ritual-workspace">
+      <section class="altar" aria-labelledby="favours-title">
+        <div class="altar-heading">
+          <h2 id="favours-title">Favours</h2>
+        </div>
+        <button id="reroll" type="button" aria-label="Reroll favours" aria-controls="favours" title="Reroll favours" disabled></button>
+        <div id="favours" class="favours"></div>
+      </section>
+      <section class="identified"></section>
+    </div>
+    <form id="ritual-threshold-form" class="preview-tools" aria-label="Price thresholds" novalidate>
+      <fieldset id="thresholds" class="price-filters">
+        <legend>Price thresholds</legend>
+        <label>Minimum (Divine) <input id="minimum" name="threshold" type="number" min="0" step="any" value="0" required></label>
+        <label><span id="maximum-label">Maximum (Divine)</span> <input id="maximum" type="number" min="0" step="any" placeholder="No cap"></label>
+        <label>Highlight at (Exalted) <input id="highlight" name="threshold" type="number" min="0" step="any" value="100" required></label>
+        <label>Hide below (Exalted) <input id="hide" name="threshold" type="number" min="0" step="any" value="0" required></label>
+      </fieldset>
+      <div class="preview-tools-row">
+        <div class="reward-summary" role="status">Visible value <strong id="visible-value">—</strong></div>
+        <p id="price-source" role="status">Checking Ritual prices…</p>
+        <span id="ritual-price-status"></span>
+        <button id="save-ritual-thresholds" type="submit" hidden disabled>Apply settings</button>
+      </div>
+      <nav id="reward-sources" aria-label="Selected reward links" hidden></nav>
+    </form>
+    <footer class="preview-credit">
+      Unofficial fan preview. Path of Exile 2 game artwork and item content belong to
+      <a href="https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy" target="_blank" rel="noopener">Grinding Gear Games</a>.
+    </footer>
+    <section id="item-info" class="item-info" aria-label="Item details" hidden></section>
+    <dialog id="stat-details" aria-labelledby="stat-title" autofocus>
+      <div class="stat-details-content">
+        <h2 id="stat-title"></h2>
+        <div id="stat-description"></div>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

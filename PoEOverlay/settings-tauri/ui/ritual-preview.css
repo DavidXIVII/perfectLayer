@@ -1,0 +1,246 @@
+:root { color-scheme: dark; font: 15px/1.45 var(--item-serif); color: #f1e9dc; background: #1b2023; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: #121615; }
+:root.settings-embedded, .settings-embedded body { background: transparent; }
+.settings-embedded body { min-height: 0; }
+.settings-embedded body::before { display: none; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 52%, #0c0d0b08 16%, #0e0c0a8a 92%),
+    url("./art/Act5_OriathHarbourGameplay.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+main {
+  /* The 1440p scanner measures a roughly 845px grid across 89% of the frame. */
+  --favours-width: 65.74svh;
+  --analyser-width: clamp(250px, 34vw, 354px);
+  --workspace-gap: 8px;
+  position: relative;
+  max-width: calc(var(--favours-width) + var(--analyser-width) + var(--workspace-gap) + 32px);
+  margin: auto;
+  padding: 24px 16px;
+}
+.settings-embedded main { --favours-width: 57rem; padding-inline: 0; }
+h1, h2 { margin: 0; font: 1.5rem var(--item-serif); }
+a { color: #e1bf8e; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid #edc58e; outline-offset: 2px; }
+.preview-heading { margin-bottom: 12px; text-shadow: 0 2px 6px #000; }
+.preview-heading h1 { font: 600 .86rem/1.4 var(--item-serif); }
+.preview-credit {
+  margin: 14px auto 0;
+  color: #c2b097;
+  font-size: .77rem;
+  text-shadow: 0 1px 3px #000;
+}
+.preview-credit a { color: #e2c29a; text-underline-offset: 2px; }
+.ritual-workspace {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--analyser-width);
+  align-items: start;
+  gap: var(--workspace-gap);
+}
+.ritual-workspace > .identified {
+  margin-top: max(0px, calc((100cqw - var(--analyser-width) - var(--workspace-gap)) * .276 - 104px));
+}
+.altar {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  aspect-ratio: 708 / 849;
+  display: grid;
+  /* The captured grid begins 195px from the top of the 849px frame. */
+  grid-template-rows: 6% 8% 9% auto;
+  padding-inline: 5.35%;
+}
+.altar::before, .altar::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.altar::before {
+  inset: 0;
+  border: 0 solid transparent;
+  /* Size the rails and candle ledge to the grid without resizing the cells. */
+  border-image: url("./art/ritual-favours-frame.png") 137 80 132 fill / 15.3% 5.3% 20% stretch;
+  z-index: -1;
+}
+.altar::after {
+  inset: 12% 4.6% 10%;
+  background:
+    linear-gradient(#16120ec2, #0d0b0af9 25%, #0e0a08f5 84%, #261712d9),
+    url("./art/ritual-rewards-stone.png") center top / 100% auto repeat-y;
+  box-shadow: 0 8px 30px #000b;
+  z-index: -2;
+}
+.altar-heading {
+  display: grid;
+  grid-row: 2;
+  place-items: center;
+}
+.altar h2 {
+  padding: .12em clamp(21px, 4vw, 44px) .18em;
+  color: #f2d5aa; font: small-caps clamp(1.35rem, 2.25vw, 1.65rem)/1.15 var(--item-serif);
+  letter-spacing: .07em;
+  text-shadow: 0 2px 4px #0a0705;
+  background:
+    radial-gradient(ellipse at 50% 5%, #7f573866, transparent 62%),
+    linear-gradient(90deg, transparent, #24170ff5 18% 82%, transparent);
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent, #ac815d 27% 73%, transparent) 1;
+}
+#reroll {
+  grid-row: 3;
+  justify-self: end;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 4vw, 44px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #79634b;
+  border-radius: 3px;
+  color: #e1c7a4;
+  background: linear-gradient(#3b352f, #181713 58%, #26201a);
+  box-shadow: inset 0 0 0 2px #13100e, inset 0 3px #776855, 0 2px 4px #080604b0;
+}
+#reroll::before {
+  content: "";
+  width: 44%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  transform: rotate(-15deg);
+  background:
+    radial-gradient(circle at 28% 28%, currentColor 1px, transparent 1.5px),
+    radial-gradient(circle at 50% 50%, currentColor 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 72%, currentColor 1px, transparent 1.5px);
+}
+#reroll:enabled:is(:hover, :focus-visible) { color: #fff0d4; border-color: #bf966a; }
+#reroll:enabled:active { box-shadow: inset 0 2px 5px #080604; }
+.preview-tools {
+  margin: 12px auto 0; padding: 7px 10px;
+  color: #c4b5a0; background: #171310ed; border: 1px solid #4e3c30;
+  font-size: .78rem;
+}
+.preview-tools-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px; }
+#save-ritual-thresholds { margin-inline-start: auto; padding: 5px 9px; border: 1px solid #aa8054; border-radius: 3px; background: #604428; color: #fff0d4; }
+#save-ritual-thresholds:disabled { opacity: .5; cursor: default; }
+.price-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 9rem));
+  align-items: end;
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0 0 7px;
+  padding: 4px 0 8px;
+  border: 0;
+  border-block-end: 1px solid #514435;
+}
+.price-filters legend { padding: 0; color: #e1c7a4; font-size: .85rem; font-weight: 600; }
+.price-filters label { display: grid; gap: 4px; color: #d5cbbb; font-size: .83rem; }
+.price-filters input { width: 100%; min-width: 0; padding: 4px 6px; border: 1px solid #6f6455; background: #141616; }
+.favours {
+  display: grid;
+  grid-row: 4;
+  align-self: start;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  aspect-ratio: 12 / 10;
+  border: 1px solid #534234;
+  box-shadow: 0 0 0 1px #0c0907, 0 2px 6px #080604b0;
+  background-color: #0d0b0a;
+  background-image:
+    linear-gradient(90deg, #42342d 1px, transparent 1px),
+    linear-gradient(#42342d 1px, transparent 1px),
+    radial-gradient(ellipse at 45% 42%, #1e1814 8%, #17120f 45%, transparent 83%);
+  background-size: calc(100% / 12) 10%;
+}
+.favour { position: relative; min-width: 0; min-height: 0; padding: clamp(1px, .45vw, 4px); border: 0; background: #252138b8; box-shadow: inset 0 0 0 1px #78634b; }
+.favour img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.favour-quantity { position: absolute; inset: 1px auto auto 4px; color: #fff5e5; font: 600 clamp(.76rem, 1.25vw, .98rem)/1.12 var(--item-serif); text-shadow: 0 1px 2px #000, 1px 0 1px #000; }
+.favour:hover, .favour[aria-expanded="true"] { background: #463857b8; }
+.favour[data-unique] { background: radial-gradient(ellipse at 50% 70%, #5d2e2080, #211714); box-shadow: inset 0 0 0 1px #a66036; }
+.favour:is(:hover, [aria-expanded="true"]) { box-shadow: inset 0 0 0 2px #dd935c; }
+.favour .ritual-spark { display: none; left: 92%; top: 23%; width: calc(19% / var(--slot-columns)); }
+.favour:is([data-highlighted], [data-marked]) .ritual-spark { display: block; }
+.favour-defer {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  width: 33%;
+  aspect-ratio: 24 / 28;
+  background: url("./art/ritual-preview-defer.png") center / contain no-repeat;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.favour:focus-visible { outline: 2px solid #ffe0a3; outline-offset: -2px; }
+.reward-summary { color: #d5cbbb; }
+.reward-summary strong { margin-inline-start: 5px; color: #f3d49c; font-variant-numeric: tabular-nums; }
+#price-source { margin: 0; }
+#reward-sources { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 10px; margin-top: 5px; }
+#reward-sources span { color: #ebd9bc; }
+#item-info { position: fixed; z-index: 2; width: min(24rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.item-info-heading { position: sticky; top: 0; z-index: 1; }
+.item-info-pin {
+  position: absolute; inset: 5px 5px auto auto;
+  padding: 2px 5px; border: 1px solid #84694f; border-radius: 2px;
+  background: #1c1511; color: #dcc09e; font-size: .73rem; line-height: 1.2;
+}
+.item-info-pin:hover { color: #fff0d4; border-color: #cfaa7b; }
+.item-info-pin[aria-pressed="true"] { background: #5a3d24; color: #ffedcc; border-color: #ca9d65; }
+#item-info .effect { white-space: pre-line; }
+#stat-details {
+  position: fixed;
+  inset: auto;
+  width: min(25rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  color: #c8ba9a;
+  border: 1px solid #685140;
+  border-radius: 3px;
+  background: #080807;
+  box-shadow: 0 8px 24px #0009;
+}
+#stat-details:focus { outline: none; }
+#stat-details::backdrop { background: #0002; }
+.stat-details-content {
+  padding: 13px clamp(14px, 4vw, 22px) 16px;
+  font: 1.16rem/1.35 var(--item-serif);
+  text-align: center;
+}
+.stat-details-content h2 {
+  margin: 0;
+  color: #efe2c6;
+  font: small-caps 1.55rem/1.15 var(--item-serif);
+  letter-spacing: .03em;
+}
+.stat-details-content h2::after {
+  display: block;
+  width: 52%;
+  height: 1px;
+  margin: 9px auto 12px;
+  background: linear-gradient(90deg, transparent, #a9854a, transparent);
+  content: "";
+}
+#stat-description p { margin: 0; }
+#stat-description p + p { margin-top: .85em; }
+@media (max-width: 560px) {
+  main { max-width: 520px; }
+  .ritual-workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ritual-workspace > .identified { margin-top: 0; }
+  .price-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analyser-results td { padding: 4px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .item-info-pin { display: none; }
+}

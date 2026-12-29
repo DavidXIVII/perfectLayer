@@ -1,0 +1,97 @@
+.item-info {
+  box-sizing: border-box;
+  background: #080707fa;
+  box-shadow: 0 10px 28px #000b;
+  text-align: center;
+}
+.item-info h2 {
+  position: relative;
+  margin: 0;
+  padding: .48rem 2.2rem;
+  font: small-caps 1.4rem/1.04 var(--item-serif);
+  letter-spacing: .025em;
+  color: #efeeea;
+  background:
+    radial-gradient(ellipse at 50% 0%, #77736225, transparent 72%),
+    linear-gradient(#252522, #101110 56%, #1e1e1b);
+  border-block: 3px double #766e5a;
+}
+.item-info h2::before, .item-info h2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 2.45rem;
+  height: 2.45rem;
+  background: url("./art/ritual-nameplate-ornament.png") center / contain no-repeat;
+}
+.item-info h2::before { inset-inline-start: -.04rem; transform: translateY(-50%); }
+.item-info h2::after { inset-inline-end: -.04rem; transform: translateY(-50%) scaleX(-1); }
+.item-info p {
+  margin: 0;
+  padding: .42rem .75rem;
+  font: small-caps 1.12rem/1.3 var(--item-serif);
+  letter-spacing: .018em;
+}
+.item-info .item-type, .item-info .stack { color: #aaa9a6; }
+.item-info .item-type { padding-bottom: 0; }
+.item-info .stack { padding-top: .1rem; }
+.item-info .stack b { color: #f1e9dc; font-weight: normal; }
+.item-info :is(.effect, .usage) { background: linear-gradient(90deg, transparent, #626262, transparent) top center / 80% 1px no-repeat; }
+.item-info .effect { color: #b2b0ef; }
+.item-info .usage { color: #aaa9a6; font-style: italic; }
+.item-info[data-unique] h2 {
+  --unique-end: clamp(2rem, 12%, 3.1rem);
+  display: grid;
+  align-content: center;
+  min-block-size: 3.55rem;
+  padding: .34rem calc(var(--unique-end) + .35rem) .38rem;
+  color: #ed9254;
+  font-size: 1.38rem;
+  line-height: 1.02;
+  letter-spacing: .035em;
+  text-wrap: balance;
+  border: 1px solid #765034;
+  background:
+    linear-gradient(90deg, #0d0806, transparent 21% 79%, #0d0806),
+    linear-gradient(#0b0706a8, transparent 19% 50%, #0a0605e0 94%),
+    url("./art/ritual-unique-engraved-centre.jpg") center / 16rem 100% repeat-x,
+    #1b120d;
+  box-shadow: inset 0 1px #c4966e, inset 0 2px #503422,
+              inset 0 -1px #b9845e, inset 0 -2px #503422;
+}
+.item-info[data-unique] h2::before, .item-info[data-unique] h2::after {
+  inset-block: 0;
+  width: var(--unique-end);
+  height: auto;
+  background-image: url("./art/ritual-unique-copper-endcap.png");
+  background-size: 100% 108%;
+  pointer-events: none;
+}
+.item-info[data-unique] h2::before {
+  inset-inline-start: 0;
+  transform: none;
+}
+.item-info[data-unique] h2::after {
+  inset-inline-end: 0;
+  transform: scaleX(-1);
+}
+.item-info .base-type { display: block; margin-top: .16em; font-size: .96em; }
+.item-info[data-unique] .base-type { margin-top: .12em; }
+.item-info .property { padding-block: .07rem; color: #b0a69b; }
+.item-info .property:last-of-type, .item-info .property:not(:has(+ .property)) { padding-bottom: .45rem; }
+.item-info :is(.property, .requirements) b { color: #f1e9dc; font-weight: normal; }
+.item-info .property .defence-value { color: #a8a6f0; }
+.item-info :is(.requirements, .granted-skill, .modifier-group, .flavour) { background: linear-gradient(90deg, transparent, #8e5139, transparent) top center / 58% 1px no-repeat; }
+.item-info .requirements { color: #b7aea1; }
+.item-info .granted-skill { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45rem; color: #b2b0ef; }
+.item-info .granted-skill .skill-name { color: #85c4bc; }
+.item-info .granted-skill img { width: 1.35rem; height: 1.35rem; }
+.item-info .modifier-group { padding-block: .4rem; }
+.item-info .modifier-row { padding-block: .1rem; color: #aca7f2; }
+.item-info .modifier-row:nth-child(odd) { background: linear-gradient(90deg, transparent, #c1b6a610 45% 55%, transparent); }
+.item-info .modifier-row b { color: #faf4e9; font-weight: normal; white-space: nowrap; }
+.item-info .stat-term { display: inline; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: .2em; }
+.item-info button.stat-term:is(:hover, :focus-visible) { color: #f5d4a2; }
+.item-info button.stat-term { -webkit-tap-highlight-color: #ae815d44; }
+.item-info button.stat-term:focus-visible { outline: 1px solid #d6a578; outline-offset: 2px; }
+.item-info .flavour { color: #d88b55; font-style: italic; white-space: pre-line; }

@@ -1,0 +1,26 @@
+.ritual-preview-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.ritual-preview-frame[hidden] { display: none; }
+
+body.preview-index {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+}
+.preview-index-heading {
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 16px;
+  background: #21292d;
+}
+.preview-index-heading h1 { margin: 0; font: 600 1rem/1.3 "Segoe UI", sans-serif; }
+.preview-index-heading nav { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+.preview-index-heading a { font-size: .875rem; text-decoration: none; }
+.preview-index > main { max-width: none; padding: 0; }
+.preview-index .ritual-preview-frame { height: 100%; background: #121615; }

@@ -1,0 +1,10 @@
+#titlebar, body > .rail, .preview-heading, .preview-credit, .preview-tools,
+.settings-footer, #close-quick { display: none !important; }
+body { padding-top: 0 !important; }
+body > main[data-page] { max-height: none; min-height: 0; padding: 14px; }
+body > main:has(.ritual-workspace) { padding: 8px; --analyser-width: 44%; --favours-width: 62svh; }
+.ritual-workspace > .identified { margin-top: 0; }
+@media (max-width: 560px) {
+  .ritual-workspace .altar { width: min(100%, 220px); margin: auto; }
+  .ritual-workspace { gap: 2px; }
+}

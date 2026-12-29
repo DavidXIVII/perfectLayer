@@ -1,0 +1,151 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  pages:
+    name: Publish GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: [ci, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/build-pages.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: PoEOverlay/target/pages
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  package:
+    name: Build and test Windows packages
+    needs: ci
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Build portable EXE and installer
+        shell: pwsh
+        run: |
+          ./scripts/build-installer.ps1 -UpgradeFixture
+          ./scripts/build-installer.ps1
+      - name: Test install, running-app upgrade, and uninstall
+        shell: pwsh
+        run: ./scripts/test-windows-install.ps1 -SkipSettingsWebView -PreviousInstaller PoEOverlay/target/upgrade-fixture/CompanionIO-Setup.exe
+      - name: Find previous Stable installer
+        id: previous_stable
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $candidate = (Get-Item 'PoEOverlay/target/dist/CompanionIO.exe').VersionInfo.FileVersion
+          $candidateCore = [version](($candidate -split '[-+]')[0])
+          $releases = gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/releases?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list published releases.' }
+          $previous = ($releases | ConvertFrom-Json -NoEnumerate) |
+            ForEach-Object { $_ } | ForEach-Object { $_ } |
+            Where-Object {
+              !$_.draft -and !$_.prerelease -and $_.tag_name -match '^v\d+\.\d+\.\d+$' -and
+              [version]$_.tag_name.Substring(1) -lt $candidateCore -and
+              $_.assets.name -contains 'CompanionIO-Setup.exe'
+            } | Sort-Object { [version]$_.tag_name.Substring(1) } -Descending | Select-Object -First 1
+          if (!$previous) {
+            Write-Output "No published Stable installer older than $candidateCore."
+            return
+          }
+          $downloadDir = 'PoEOverlay/target/previous-stable'
+          gh release download $previous.tag_name --pattern 'CompanionIO-Setup.exe' --dir $downloadDir
+          if ($LASTEXITCODE -ne 0) { throw "Could not download $($previous.tag_name)." }
+          "installer=$downloadDir/CompanionIO-Setup.exe" >> $env:GITHUB_OUTPUT
+      - name: Test upgrade from previous Stable release
+        if: ${{ success() && steps.previous_stable.outputs.installer != '' }}
+        shell: pwsh
+        env:
+          PREVIOUS_INSTALLER: ${{ steps.previous_stable.outputs.installer }}
+        run: ./scripts/test-windows-install.ps1 -SkipSettingsWebView -PreviousInstaller $env:PREVIOUS_INSTALLER
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: companionio-windows-release
+          path: |
+            PoEOverlay/target/dist/CompanionIO-Setup.exe
+            PoEOverlay/target/dist/CompanionIO.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish Windows release from main
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_WINDOWS_RELEASES == 'true' && needs.ci.outputs.release_version != ''
+    needs: [ci, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: windows-release-${{ needs.ci.outputs.release_version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: companionio-windows-release
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.ci.outputs.release_version }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$RELEASE_VERSION"
+          tagged_commit="$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)"
+          if [[ -n "$tagged_commit" && "$tagged_commit" != "$GITHUB_SHA" ]]; then
+            echo "$tag already points to a different commit." >&2
+            exit 1
+          fi
+          sha256sum CompanionIO-Setup.exe CompanionIO.exe > SHA256SUMS.txt
+          if draft="$(gh release view "$tag" --json isDraft --jq .isDraft)"; then
+            if [[ "$draft" == "false" && "$tagged_commit" == "$GITHUB_SHA" ]]; then
+              echo "$tag is already published."
+              exit 0
+            fi
+            target="$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)"
+            if [[ "$draft" != "true" || ( "$tagged_commit" != "$GITHUB_SHA" && "$target" != "$GITHUB_SHA" ) ]]; then
+              echo "$tag has an existing release for a different target." >&2
+              exit 1
+            fi
+            gh release upload "$tag" CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt --clobber
+            gh release edit "$tag" --draft=false
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
+          fi

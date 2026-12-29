@@ -1,0 +1,63 @@
+.titlebar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 40px;
+  background: linear-gradient(103deg, #30383e 0%, #262d32 42%, #23282c 100%);
+  border-bottom: 1px solid #695d48;
+}
+.window-title { display: flex; align-items: center; min-width: 0; padding: 0 13px; color: #ede6d8; font-size: .86rem; white-space: nowrap; }
+.window-title { gap: 9px; font-family: var(--item-serif); font-variant: small-caps; letter-spacing: .06em; }
+.window-monogram {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #e3bd85;
+  font-size: .66rem;
+  letter-spacing: -.06em;
+  background: linear-gradient(135deg, #d4a66d, #715031);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+}
+.window-monogram::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: #201814;
+  clip-path: inherit;
+}
+.controls { display: flex; }
+.controls button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  color: #e5e0d6;
+  border: 0;
+  cursor: pointer;
+}
+
+.controls button:hover { background: #f3e8d01b; }
+.controls button:active { background: #f3e8d02b; }
+.controls #close:hover { background: #9a3933; color: #fff; }
+.controls #close:active { background: #7d302d; }
+.controls button:focus-visible { outline: 2px solid #e6c18b; outline-offset: -3px; }
+.icon { position: relative; display: block; width: 10px; height: 10px; }
+#minimize .icon::before, #close .icon::before, #close .icon::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+}
+#maximize .icon { border: 1px solid currentColor; }
+[data-maximized] #maximize .icon { width: 8px; height: 8px; transform: translate(-1px, 1px); }
+[data-maximized] #maximize .icon::after { content: ""; position: absolute; inset: -3px -3px 2px 2px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; }
+#close .icon::before { transform: rotate(45deg); }
+#close .icon::after { transform: rotate(-45deg); }

@@ -1,0 +1,9 @@
+{
+  "settings": "Ctrl+Shift+Space",
+  "stash": "Ctrl+Z",
+  "runeshape": "Ctrl+Z",
+  "ritual": "Ctrl+Z",
+  "tooltip": "Ctrl+Shift+Z",
+  "quickRegex": "Ctrl+Shift+R",
+  "lootFilter": "Ctrl+Shift+F"
+}

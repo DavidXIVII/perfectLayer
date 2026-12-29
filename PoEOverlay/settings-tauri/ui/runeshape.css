@@ -1,0 +1,83 @@
+[data-style="runeshape"] { background: #252012; }
+[data-style="runeshape-best"] {
+  color: #ffe5ad;
+  border-color: #e3b764;
+  background: #49341a;
+}
+
+.runeshape-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 46rem);
+  align-items: start;
+  gap: 28px;
+  font: .9rem/1.45 "Segoe UI", sans-serif;
+}
+.runeshape-display label, .runeshape-preview figcaption {
+  margin: 0 0 6px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #f2e4d4;
+}
+.runeshape-display select {
+  min-height: 42px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #806647;
+  border-radius: 0;
+  background: transparent;
+}
+.runeshape-display select:hover { border-bottom-color: #d4a66d; }
+.runeshape-display option { background: #27211d; }
+.runeshape-display p { margin-top: 6px; font-size: .82rem; }
+.runeshape-preview { margin: 0; }
+.runeshape-preview-frame {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 880 / 425;
+  mask-image: linear-gradient(90deg, #000 94%, transparent),
+    linear-gradient(transparent, #000 3% 93%, transparent);
+  mask-composite: intersect;
+}
+.runeshape-preview-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.runeshape-preview-frame ul { list-style: none; margin: 0; padding: 0; }
+.runeshape-preview-price:nth-child(1) { top: 29.88%; }
+.runeshape-preview-price:nth-child(2) { top: 48.71%; }
+.runeshape-preview-price:nth-child(3) { top: 67.76%; }
+.runeshape-preview-price:nth-child(4) { top: 87.06%; }
+.runeshape-preview-price {
+  position: absolute;
+  left: 67%;
+  transform: translateY(-50%);
+  min-width: 11cqw;
+  padding: 1px 4px;
+  border: 1px solid #976c40;
+  border-radius: 999px;
+  font: 600 clamp(8px, 2cqw, 14px)/1.2 "Segoe UI", sans-serif;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.runeshape-preview-price[data-style="runeshape"] { color: #fad79c; }
+.runeshape-preview-price[data-style="runeshape-best"] {
+  border-color: #ffc16b;
+  background: #191411;
+}
+.runeshape-preview-star {
+  margin-inline-start: .35em;
+  color: #ffc16b;
+}
+.runeshape-preview-price[data-style="runeshape-outline"],
+.price-marker[data-style="runeshape-outline"] {
+  border: 2px solid #e3b764;
+  color: #ffe5ad;
+  background: #252012;
+}
+.runeshape-preview .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 920px) {
+  .runeshape-settings { grid-template-columns: minmax(0, 1fr); }
+}

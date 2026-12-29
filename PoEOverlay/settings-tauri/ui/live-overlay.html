@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ritual overlay</title>
+  <link rel="stylesheet" href="./typography.css">
+  <link rel="stylesheet" href="./ritual-rewards.css">
+  <link rel="stylesheet" href="./live-overlay.css">
+  <link rel="stylesheet" href="./runeshape.css">
+  <script type="module" src="./live-overlay.js"></script>
+</head>
+<body>
+  <header id="sample-controls" hidden>
+    <a href="./preview.html">Overlay previews</a>
+    <label>Overlay
+      <select id="sample-surface">
+        <option value="ritual">Ritual rewards</option>
+        <option value="stash">Stash prices</option>
+        <option value="runeshape">Runeshape prices</option>
+        <option value="startup">Startup notice</option>
+      </select>
+    </label>
+    <label>Ritual state
+      <select id="sample-status">
+        <option value="results">Results</option>
+        <option value="scanning">Scanning</option>
+        <option value="empty">Empty</option>
+        <option value="error">Error</option>
+      </select>
+    </label>
+  </header>
+  <main id="overlay-stage">
+    <section class="identified" hidden></section>
+    <div id="outline-layer" aria-hidden="true"></div>
+    <div id="marker-layer"></div>
+  </main>
+</body>
+</html>
