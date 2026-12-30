@@ -1,0 +1,183 @@
+:root { font-family: var(--item-serif); }
+
+#title {
+  margin: 0;
+  font: small-caps clamp(2.25rem, 4vw, 4rem)/1.05 var(--item-serif);
+  letter-spacing: .025em;
+  color: #f4e5cb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body > .rail {
+  width: 190px;
+  padding: 15px 10px;
+  background: linear-gradient(180deg, #26211d, #181512);
+  border-color: #514438;
+}
+
+body > .rail nav { gap: 7px; }
+body > main:has(> .settings-footer) { display: flex; flex-direction: column; }
+body > main:has(> .settings-footer) > * { flex-shrink: 0; }
+
+.settings-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  text-align: center;
+}
+#settings-version {
+  max-width: 100%;
+  min-height: 24px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #e2d0b5;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #151210, 0 1px 1px #151210;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+#settings-version:hover, #settings-version[aria-current] { color: #fff0d5; }
+
+body > .rail nav button {
+  --nav-shade: #1b2225;
+  --nav-accent: #e9bd7e;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 49px;
+  padding: 6px 8px;
+  color: #e1d7c8;
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 4px;
+  border: 1px solid #56493b;
+  background: linear-gradient(90deg, var(--nav-shade), color-mix(in srgb, var(--nav-shade) 78%, transparent) 48%, #1c17172e),
+    var(--nav-art) var(--nav-position, center) / var(--nav-crop, cover) no-repeat,
+    var(--nav-shade);
+}
+
+#nav button:is([data-page="main"], [data-page="ritual"], [data-page="runeshape"]) {
+  background: linear-gradient(90deg, var(--nav-shade) 0 48%, #1c17176e),
+    var(--nav-art) var(--nav-position) / cover no-repeat;
+}
+
+:is(#nav button, main)[data-page="main"] { --nav-art: url("./art/overview-harbour.jpg"); --nav-position: right bottom; }
+#nav button:is([data-page="ritual"], [data-page="stash"]) { --nav-shade: #292215; --nav-accent: #f1cc82; }
+:is(#nav button, main)[data-page="ritual"] { --nav-art: url("./art/ritual-rewards-header.png"); --nav-position: right top; }
+:is(#nav button, main)[data-page="stash"] { --nav-art: url("./art/stash-city-vault.jpg"); --nav-position: right 63%; }
+#nav button[data-page="runeshape"] { --nav-art: url("./art/expedition-kalguurans.jpg"); --nav-position: center 44%; --nav-shade: #252119; }
+main[data-page="runeshape"] {
+  --nav-art: url("./art/runeshape-workshop.jpg");
+  --nav-position: right center;
+}
+:is(#nav button, main)[data-page="windows"] { --nav-art: url("./art/ritual-unique-engraved-centre.jpg"); --nav-shade: #262222; }
+#nav button[data-page="windows"] { --nav-art: url("./art/settings-harbour.webp"); --nav-position: right 63%; --nav-crop: 155% auto; }
+:is(#nav button, main)[data-page="builder"] { --nav-art: url("./atlas-vault.jpg"); --nav-position: right 38%; --nav-shade: #252119; }
+#nav button[data-page="builder"] { --nav-position: 54% 43%; --nav-crop: 175% auto; }
+#nav button[data-page="library"] { --nav-art: url("./atlas-vault.jpg"); --nav-position: right 74%; --nav-crop: 175% auto; --nav-shade: #252119; }
+main[data-page="builder"] { --nav-position: right top; --nav-size: 100% auto; }
+:is(#nav button, main)[data-page="settings"] { --nav-art: url("./atlas-vault.jpg"); --nav-position: right 58%; --nav-shade: #201d1a; }
+#nav button[data-page="settings"] { --nav-position: right 25%; --nav-crop: 160% auto; }
+main[data-page="about"] { --nav-art: url("./atlas-vault.jpg"); --nav-position: right center; }
+body:has(> main[data-page]) { background: #181512; }
+body > main[data-page] {
+  background: linear-gradient(90deg, #181512f5, #181512b8 55%, #18151280),
+    linear-gradient(0deg, #181512 0%, transparent 72%),
+    var(--nav-art, none) var(--nav-position, center) / var(--nav-size, cover) no-repeat,
+    #181512;
+}
+#settings-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 15rem; }
+#shortcut-form { max-width: 24rem; }
+
+#debug-log {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #56493b;
+  border-radius: 4px;
+  background: #151210;
+  color: #f2e4d4;
+  font: .875rem/1.5 Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+body > .rail nav button:hover, body > .rail nav button[aria-current] {
+  color: #fff3dd;
+  border-color: var(--nav-accent);
+}
+
+body > .rail nav button[aria-current] {
+  box-shadow: inset 3px 0 var(--nav-accent), inset 0 -12px 24px #e5a66425;
+}
+body > .rail nav button[aria-current] .nav-icon { filter: drop-shadow(0 0 5px #f2b76695); }
+
+#subtitle:empty { display: none; }
+
+#page-heading {
+  align-items: center;
+  container-type: inline-size;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #806647;
+}
+.page-heading-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.page-heading-main > div { min-width: 0; }
+.page-price {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  margin-inline-start: auto;
+  color: #e2d0b5;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.page-price[hidden] { display: none; }
+#page-shortcut {
+  flex: none;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border: 1px solid #806647;
+  border-radius: 4px;
+  background: #231d17;
+  color: #ffe6bd;
+  font: 600 .75rem "Segoe UI", sans-serif;
+}
+
+@container (max-width: 650px) {
+  .page-price > span { display: none; }
+}
+
+@media (max-width: 680px) {
+  #title { font-size: clamp(1.5rem, 5vw, 2.25rem); }
+  .page-price, #page-price-status { font-size: .8rem; }
+  body { display: block; }
+  body > .rail { width: auto; min-height: auto; padding: 8px; border-right: 0; border-bottom: 1px solid #414947; }
+  .rail nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body > .rail nav button { min-height: 42px; }
+  body > main { padding: 24px 16px; max-height: none; }
+}
+
+@container (max-width: 510px) {
+  #page-price-status > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

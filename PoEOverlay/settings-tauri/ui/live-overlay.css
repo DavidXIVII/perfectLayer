@@ -1,0 +1,65 @@
+:root { color-scheme: dark; font: 15px/1.45 "Segoe UI", sans-serif; color: #ebd9bc; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; }
+button, select { color: inherit; font: inherit; }
+#overlay-stage { position: relative; transform-origin: top left; }
+.identified { position: absolute; width: 354px; margin: 0; }
+.analyser-results { max-height: none; padding: 0 0 2px; overflow: hidden; }
+.analyser-results table { table-layout: fixed; }
+.analyser-results td { padding-block: 0; }
+.value { width: 94px; }
+.reward-title { min-width: 0; }
+.inspect-reward { display: block; max-width: 100%; }
+.inspect-reward .reward-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.inspect-reward small { display: block; font-size: .72rem; color: #ccb08b; }
+[data-tentative] .inspect-reward small { color: #fd6966; }
+#ritual-pages { display: flex; justify-content: space-between; align-items: center; height: 28px; padding-inline: 12px; }
+#ritual-pages button { background: transparent; border: 0; cursor: pointer; }
+#outline-layer { position: absolute; width: 844px; height: 704px; pointer-events: none; }
+#marker-layer { position: absolute; inset: 0; pointer-events: none; }
+.price-marker { position: absolute; display: grid; place-content: center; border: 1px solid #976c40; background: #171514; color: #fad79c; text-align: center; font-size: 12px; font-weight: 600; white-space: pre-line; }
+.price-marker[data-currency="e"] { border-color: #776648; color: #f0dcad; }
+.price-marker[data-currency="c"] { border-color: #885641; color: #f5c0a0; }
+.price-marker:is([data-style="breakdown"], [data-style="stash-card"]) { padding: 8px; border-radius: 6px; font-size: 14px; }
+.price-marker[data-style="stash-card"] { place-content: stretch; }
+.price-marker[data-style="stash-card"] > div { display: grid; grid-template-columns: 18px 1fr 1fr 1fr; align-items: center; gap: 8px; text-align: left; }
+.price-marker[data-style="stash-card"] > div:first-child { border-bottom: 1px solid #664b30; }
+.price-marker[data-style="stash-card"] > div :nth-child(n + 3) { text-align: right; }
+.price-marker[data-style="stash-card"] img { width: 18px; height: 18px; }
+.price-marker[data-style="stash-card"] b { text-align: right; }
+.price-marker[data-style="trade"] { color: #f3d18e; text-decoration: underline; }
+.price-marker[data-style="startup"] {
+  place-content: center start;
+  gap: calc(2px * var(--marker-scale));
+  padding-inline-start: calc(89px * var(--marker-scale));
+  border: 0;
+  background: url("./art/startup-waypoint.png") left center / auto 100% no-repeat;
+  text-align: start;
+  white-space: nowrap;
+}
+.price-marker[data-style="startup"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(5px * var(--marker-scale)) 0 calc(5px * var(--marker-scale)) calc(72px * var(--marker-scale));
+  border: 1px solid #6f5a45;
+  border-radius: calc(6px * var(--marker-scale));
+  background: #262321;
+}
+.price-marker[data-style="startup"] > * { position: relative; }
+.price-marker[data-style="startup"] b {
+  color: #f4ddb8;
+  font: 700 calc(23px * var(--marker-scale)) / 1.1 var(--item-serif);
+  font-variant-caps: small-caps;
+  letter-spacing: calc(0.55px * var(--marker-scale));
+}
+.price-marker[data-style="startup"] span {
+  color: #ede2d2;
+  font: 400 calc(14px * var(--marker-scale)) / 1.35 "Segoe UI", sans-serif;
+}
+.reward-outline { position: absolute; }
+.ritual-spark.uncertain { background: #fd6966; }
+.reward-outline.filtered { width: 11px; height: 8px; border: none; background: #d98384; clip-path: polygon(0 70%, 50% 0, 100% 70%, 100% 100%, 50% 34%, 0 100%); }
+[data-surface="sample"] { background: #151310 url("./art/Act5_OriathHarbourGameplay.webp") center / cover fixed; }
+[data-surface="sample"] #sample-controls { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 5px 16px; background: #181512; }
+[data-surface="sample"] a { color: #f2d5aa; }

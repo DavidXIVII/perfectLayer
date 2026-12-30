@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CompanionIO Settings</title>
+  <link rel="stylesheet" href="./typography.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./settings-shell.css">
+  <link rel="stylesheet" href="./overview.css">
+  <link rel="stylesheet" href="./components/price-status.css">
+  <link rel="stylesheet" href="./about.css">
+  <link rel="stylesheet" href="./stash.css">
+  <link rel="stylesheet" href="./runeshape.css">
+  <link rel="stylesheet" href="./regex-library.css">
+  <link rel="stylesheet" href="./waystones.css">
+  <link rel="stylesheet" href="./quick-regex-settings.css">
+  <link rel="stylesheet" href="./titlebar.css">
+  <link rel="stylesheet" href="./navigation-icons.css">
+  <link rel="stylesheet" href="./preview-shell.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="titlebar" id="titlebar">
+    <span class="window-title"><span class="window-monogram" aria-hidden="true">PL</span>Perfect Layer</span>
+    <div class="window-actions controls">
+      <button type="button" id="minimize" aria-label="Minimize" title="Minimize"><span class="icon" aria-hidden="true"></span></button>
+      <button type="button" id="maximize" aria-label="Maximize" title="Maximize"><span class="icon" aria-hidden="true"></span></button>
+      <button type="button" id="close" aria-label="Close" title="Close"><span class="icon" aria-hidden="true"></span></button>
+    </div>
+  </div>
+  <aside class="rail">
+    <nav id="nav" aria-label="Settings">
+      <button type="button" data-page="main" disabled><span class="nav-icon main-icon" aria-hidden="true"></span>Overview</button>
+      <button type="button" data-page="ritual" disabled><span class="nav-icon ritual-icon" aria-hidden="true"></span>Ritual</button>
+      <button type="button" data-page="stash" disabled><span class="nav-icon stash-icon" aria-hidden="true"></span>Stash</button>
+      <button type="button" data-page="runeshape" disabled><span class="nav-icon runeshape-icon" aria-hidden="true"></span>Runeshaping</button>
+      <button type="button" data-page="builder" disabled><span class="nav-icon builder-icon" aria-hidden="true"></span>Regex Builder</button>
+      <button type="button" data-page="library" disabled><span class="nav-icon library-icon" aria-hidden="true"></span>Regex Index</button>
+      <button type="button" data-page="settings" disabled><span class="nav-icon settings-icon" aria-hidden="true">&#x2699;&#xFE0E;</span>Settings</button>
+    </nav>
+  </aside>
+  <main>
+    <header id="page-heading" hidden>
+      <div class="page-heading-main">
+        <div><h1 id="title" tabindex="-1"></h1><p id="subtitle"></p></div>
+        <kbd id="page-shortcut" hidden></kbd>
+        <button type="button" id="open-quick-regex" class="secondary" hidden>Open Quick Regex</button>
+      </div>
+      <div class="page-price"><span>Market API</span><div id="page-price-status"></div></div>
+    </header>
+    <nav id="regex-nav" class="regex-nav" aria-label="Regex Builder sections" hidden>
+      <button type="button" data-subpage="waystones"><span>Waystones</span></button>
+      <button type="button" data-subpage="builder"><span>Tablets</span></button>
+      <button type="button" data-subpage="relics"><span>Relics</span></button>
+      <button type="button" data-subpage="vendor"><span>Vendor</span></button>
+      <button type="button" data-subpage="crafting"><span>Item Crafting</span></button>
+    </nav>
+    <nav id="settings-nav" class="regex-nav" aria-label="Settings sections" hidden>
+      <button type="button" data-subpage="shortcuts">Shortcuts</button>
+      <button type="button" data-subpage="debug">Debug</button>
+    </nav>
+    <div id="page-content"><section id="page"></section></div>
+    <footer class="settings-footer">
+      <button type="button" id="settings-version" data-page="about" disabled></button>
+    </footer>
+    <div id="notice" role="status"></div>
+  </main>
+</body></html>

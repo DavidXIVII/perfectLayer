@@ -1,0 +1,21 @@
+.nav-icon {
+  width: 27px;
+  height: 27px;
+  flex: none;
+  text-align: center;
+  font-size: 1.08rem;
+  line-height: 19px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.ritual-icon { background-image: url("./art/ritual-rune.webp"); }
+.main-icon { background-image: url("./art/startup-waystone.png"); }
+.stash-icon { background-image: url("./art/stash-divine.png"); }
+.runeshape-icon { background-image: url("./art/expedition-atlas.webp"); }
+.windows-icon { background-image: url("./art/quick-regex-scroll.webp"); }
+.settings-icon { display: grid; place-items: center; background: none; color: #e9bd7e; font: 22px/1 "Segoe UI Symbol", sans-serif; }
+.builder-icon { background-image: url("./art/regex-builder-tome.webp"); }
+.library-icon { background-image: url("./art/quick-regex-scroll.webp"); }
+body[data-view="waystones"] .builder-icon { background-image: url("./art/waystone-tier-15.webp"); }

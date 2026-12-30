@@ -1,0 +1,36 @@
+[data-view="about"] #subtitle { margin: 4px 0 0; color: #cbb79f; }
+.about-versions { max-width: 380px; margin: 0; border-top: 1px solid #7e674b; }
+.about-versions > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #594632;
+  background: #151210b8;
+}
+.about-versions > div::before {
+  content: "";
+  grid-row: span 2;
+  align-self: center;
+  height: 46px;
+  background: var(--about-icon) center / contain no-repeat;
+}
+.about-build { --about-icon: url("./art/startup-waystone.png"); }
+.about-patch { --about-icon: url("./art/regex-library-tablet.webp"); }
+.about-versions dt { margin-bottom: 4px; color: #cbb79f; font: .82rem/1.2 var(--item-serif); }
+.about-versions dd { margin: 0; color: #f2e4d4; font: 1rem/1.25 var(--item-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.about-versions a { display: block; width: fit-content; margin-top: 5px; color: #f3d2a0; font-size: 13px; line-height: 1.4; text-underline-offset: 3px; }
+.about-credits {
+  max-width: 65ch;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #594632;
+  border-radius: 6px;
+  background: #151210;
+}
+.about-credits h2 { margin-bottom: 8px; }
+.about-credits h3, .about-credits p + p { margin-top: 12px; }
+.about-credits a { color: #f3d2a0; text-underline-offset: 3px; }
+:is(.about-versions, .about-credits) a:hover { color: #fff0d5; }
+:is(.about-versions, .about-credits) a:focus-visible { outline: 2px solid #e9bd7e; outline-offset: 3px; }

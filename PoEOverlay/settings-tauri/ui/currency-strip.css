@@ -1,0 +1,27 @@
+:root { color-scheme: dark; color: #f4e7d6; font: 15px/1.2 "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+#currencies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 232px;
+  margin-inline: auto;
+  padding: 4px 6px;
+  gap: 4px;
+  background: #211d19;
+  border: 1px solid #725a3d;
+  border-radius: 4px;
+}
+#currencies button {
+  padding: 4px 2px 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+#currencies img { display: block; width: 36px; height: 36px; margin: 0 auto 4px; }
+#currencies button[aria-pressed="true"] { border-bottom-color: #ffcf83; color: #ffdfaa; }
+#currencies button:is(:hover, :focus-visible) { background: #493424; }
+#currencies button:disabled { cursor: wait; opacity: .6; }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CompanionIO is a Windows overlay for Path of Exile 2 with Ritual and stash prices, Runeshaping, and reusable searches.">
+  <title>CompanionIO · Path of Exile 2 overlay</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" defer></script>
+  <link rel=icon href=./examples/art/divine-orb.png>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="site-nav shell" aria-label="Site">
+    <a class="brand" href="./index.html"><img src="./examples/art/ritual-rune.webp" alt="">CompanionIO</a>
+    <a href="./guide.html">Setup</a>
+    <a href="./guide.html#all-examples">Examples</a>
+    <a href="https://github.com/DavidXIVII/perfectLayer">GitHub</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <div class="shell">
+        <h1>CompanionIO</h1>
+        <p>Loot prices and saved searches for <span>Path of Exile 2.</span></p>
+        <a class="download" href="https://github.com/DavidXIVII/perfectLayer/releases">
+          <span>Windows releases</span>
+          <span id="installer-version" hidden></span>
+          <span class="download-icon" aria-hidden="true"></span>
+        </a>
+        <small>Windows x64 · Price scans require 2560 × 1440</small>
+      </div>
+    </header>
+    <section id="examples" class="shell" aria-label="Interactive demos with sample data">
+      <div class="demo-picker" role="group" aria-label="Choose an interactive example">
+        <button type="button" data-demo="./examples/ritual.html?sample" data-audio="./audio/ritual.wav" data-guide="Open Ritual Favours and press Ctrl+Z to show reward prices. Select a reward to highlight its slots in the grid." aria-pressed="true"><img src="./examples/art/ritual-rewards-emblem.png" alt=""><span>Ritual</span></button>
+        <button type="button" data-demo="./examples/index.html?page=runeshape&amp;sample" data-audio="./audio/runeshaping.wav" data-guide="Open the Runeshaping window and press Ctrl+Z to show estimated prices beside the rewards." aria-pressed="false"><img src="./examples/art/ritual-rune.webp" alt=""><span>Runes</span></button>
+        <button type="button" data-demo="./examples/live-overlay.html?example=stash" data-audio="./audio/stash.wav" data-guide="Open a supported stash tab and press Ctrl+Z to show prices. Hover over a stack to see the price per item and the total." aria-pressed="false"><img src="./examples/art/divine-orb.png" alt=""><span>Stash</span></button>
+        <button type="button" data-demo="./examples/quick-regex.html" data-audio="./audio/quick-regex.wav" data-guide="Open your stash and press Ctrl+Shift+R to show Quick Regex. Click a saved search to copy it, then paste it into the stash search box." aria-pressed="false"><img src="./examples/art/quick-regex-scroll.webp" alt=""><span>Regex</span></button>
+        <button type="button" data-demo="./examples/index.html?page=waystones&amp;sample" data-audio="./audio/builder.wav" data-guide="Open CompanionIO Settings with Ctrl+Shift+Space in game or click the CompanionIO tray icon. Choose Regex Builder, then Waystones, and select the modifiers you want." aria-pressed="false"><img src="./examples/art/waystone-tier-15.webp" alt=""><span>Builder</span></button>
+      </div>
+      <p id="demo-guide" aria-live="polite"></p>
+      <div class="showcase">
+        <div id="stack" hidden>
+          <h3>Stash prices</h3>
+          <p>Choose a stack of Divine Orbs</p>
+          <div class="stacks">
+            <button type="button" aria-pressed="true" value="2">2</button>
+            <button type="button" aria-pressed="false" value="5">5</button>
+            <button type="button" aria-pressed="false" value="10">10</button>
+          </div>
+          <output aria-live="polite"></output>
+        </div>
+        <iframe id="demo-frame" src="./examples/ritual.html?sample" title="Ritual interactive preview" allow="clipboard-write"></iframe>
+      </div>
+      <div class="frame-controls" aria-label="Browse feature previews">
+        <span id="demo-position" aria-live="polite">Ritual · Sample data</span>
+        <button type="button" id="demo-narrate" aria-describedby="demo-guide" hidden>Play narration</button>
+        <a id="demo-open" class="secondary-action" href="./examples/ritual.html?sample">Full preview</a>
+        <button type="button" id="demo-previous" aria-label="Previous feature" hidden>←</button>
+        <button type="button" id="demo-next" aria-label="Next feature" hidden>→</button>
+      </div>
+    </section>
+    <footer class="shell">
+      <a href="./guide.html#support">Report a bug</a>
+      <a href="./guide.html#all-examples">All examples</a>
+      <p>Unofficial fan project. Path of Exile 2 artwork and items belong to Grinding Gear Games.</p>
+    </footer>
+  </main>
+</body>
+</html>

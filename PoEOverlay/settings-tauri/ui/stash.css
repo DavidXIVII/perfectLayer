@@ -1,0 +1,92 @@
+.stash-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 16rem);
+  gap: 28px;
+  align-items: start;
+  font: .9rem/1.45 "Segoe UI", sans-serif;
+}
+
+.stash-pickers { display: grid; gap: 22px; }
+.stash-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #65503c;
+}
+.stash-pickers label, .stash-example figcaption {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #f2e4d4;
+}
+.stash-pickers label { cursor: pointer; }
+.stash-picker input {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #846c52;
+  border-radius: 20px;
+  background: #26211d;
+  cursor: pointer;
+}
+.stash-picker input::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e8d7bc;
+}
+.stash-picker input:checked { justify-content: end; background: #70512d; border-color: #c69b62; }
+.stash-picker input:disabled { opacity: .6; cursor: wait; }
+.stash-picker input:focus:not(:focus-visible) { outline: none; }
+.stash-picker p { grid-column: 1 / -1; font-size: .82rem; }
+
+.stash-example { margin: 0; }
+.stash-example figcaption { margin-bottom: 6px; }
+.stash-example-slots { display: flex; gap: 4px; }
+.stash-example-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: #171514;
+  border: 1px solid #65503c;
+}
+.stash-example-slot img { width: 36px; margin-bottom: 8px; }
+.stash-example-count { position: absolute; top: 1px; right: 5px; font-size: .7rem; }
+.stash-example-price {
+  position: absolute;
+  bottom: 2px;
+  inset-inline: 3px;
+  border: 1px solid #976c40;
+  background: #171514;
+  color: #fad79c;
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.stash-example table {
+  width: 100%;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border: 1px solid #976c40;
+  border-radius: 6px;
+  background: #171514;
+  color: #fad79c;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.stash-example :is(th, td) { padding: 2px 4px; text-align: right; }
+.stash-example th:first-child { text-align: left; }
+.stash-example thead th { border-bottom: 1px solid #664b30; }
+
+@media (max-width: 760px) {
+  .stash-settings { grid-template-columns: minmax(0, 19rem); }
+}

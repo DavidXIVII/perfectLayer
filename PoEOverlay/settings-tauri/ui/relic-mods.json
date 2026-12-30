@@ -1,0 +1,192 @@
+{
+  "source": "https://data.poe.re/generated/poe2/1.0.1.2.2/relic/Generated.Relic.ENGLISH.min.json",
+  "credit": "https://poe2.re/relic",
+  "mods": [
+    {
+      "id": 1169969883,
+      "name": "# additional Rooms are revealed on the Trial Map",
+      "text": "# additional Rooms are revealed on the Trial Map",
+      "pattern": "ms"
+    },
+    {
+      "id": -1784864731,
+      "name": "Bosses take #% increased Damage",
+      "text": "Bosses take #% increased Damage",
+      "pattern": "ses t"
+    },
+    {
+      "id": 20065911,
+      "name": "#% chance for each of your Keys to upgrade on completing a Floor",
+      "text": "#% chance for each of your Keys to upgrade on completing a Floor",
+      "pattern": "eac"
+    },
+    {
+      "id": -208137566,
+      "name": "#% chance if you were to lose all your Honour to have # Honour instead",
+      "text": "#% chance if you were to lose all your Honour to have # Honour instead",
+      "pattern": "los"
+    },
+    {
+      "id": -1806559336,
+      "name": "#% chance to Avoid gaining an Affliction",
+      "text": "#% chance to Avoid gaining an Affliction",
+      "pattern": "af"
+    },
+    {
+      "id": 817486287,
+      "name": "Fountains have #% chance to grant double Sacred Water",
+      "text": "Fountains have #% chance to grant double Sacred Water",
+      "pattern": "^fou"
+    },
+    {
+      "id": 1605866344,
+      "name": "Gain # Sacred Water at the start of the Trial",
+      "text": "Gain # Sacred Water at the start of the Trial",
+      "pattern": "ial$"
+    },
+    {
+      "id": 1169742994,
+      "name": "Gain # Sacred Water when you complete a Room",
+      "text": "Gain # Sacred Water when you complete a Room",
+      "pattern": "ete"
+    },
+    {
+      "id": 712628019,
+      "name": "Hits against you have #% reduced Critical Damage Bonus",
+      "text": "Hits against you have #% reduced Critical Damage Bonus",
+      "pattern": "ts"
+    },
+    {
+      "id": 688261605,
+      "name": "#% increased Armour, Evasion and Energy Shield",
+      "text": "#% increased Armour, Evasion and Energy Shield",
+      "pattern": "r,"
+    },
+    {
+      "id": -2142175742,
+      "name": "#% increased Honour restored",
+      "text": "#% increased Honour restored",
+      "pattern": "ored"
+    },
+    {
+      "id": -958373931,
+      "name": "#% increased maximum Honour",
+      "text": "#% increased maximum Honour",
+      "pattern": "m honour$"
+    },
+    {
+      "id": -1047768162,
+      "name": "#% increased maximum Life",
+      "text": "#% increased maximum Life",
+      "pattern": "lif"
+    },
+    {
+      "id": 2056308034,
+      "name": "#% increased Movement Speed",
+      "text": "#% increased Movement Speed",
+      "pattern": "ed mo"
+    },
+    {
+      "id": -1373382504,
+      "name": "#% increased quantity of Keys dropped by Monsters",
+      "text": "#% increased quantity of Keys dropped by Monsters",
+      "pattern": "f k"
+    },
+    {
+      "id": -1852716612,
+      "name": "#% increased quantity of Relics dropped by Monsters",
+      "text": "#% increased quantity of Relics dropped by Monsters",
+      "pattern": "cs d"
+    },
+    {
+      "id": 472596145,
+      "name": "+# metres to Dodge Roll distance",
+      "text": "+# metres to Dodge Roll distance",
+      "pattern": "od"
+    },
+    {
+      "id": 397122826,
+      "name": "Monsters have #% chance to drop double Sacred Water",
+      "text": "Monsters have #% chance to drop double Sacred Water",
+      "pattern": "p d"
+    },
+    {
+      "id": 1143459769,
+      "name": "Monsters take #% increased Damage",
+      "text": "Monsters take #% increased Damage",
+      "pattern": "^monsters t"
+    },
+    {
+      "id": 1370668548,
+      "name": "Rare Monsters take #% increased Damage",
+      "text": "Rare Monsters take #% increased Damage",
+      "pattern": "e monsters t"
+    },
+    {
+      "id": -1041715176,
+      "name": "#% reduced Merchant Prices",
+      "text": "#% reduced Merchant Prices",
+      "pattern": "ric"
+    },
+    {
+      "id": -1343463282,
+      "name": "#% reduced Slowing Potency of Debuffs on You",
+      "text": "#% reduced Slowing Potency of Debuffs on You",
+      "pattern": "sl"
+    },
+    {
+      "id": -359221795,
+      "name": "Restore # Honour on killing a Boss",
+      "text": "Restore # Honour on killing a Boss",
+      "pattern": "kil"
+    },
+    {
+      "id": -1045289730,
+      "name": "Restore # Honour on picking up a Key",
+      "text": "Restore # Honour on picking up a Key",
+      "pattern": "cki"
+    },
+    {
+      "id": 1142699579,
+      "name": "Restore # Honour on room completion",
+      "text": "Restore # Honour on room completion",
+      "pattern": "etio"
+    },
+    {
+      "id": 1900478983,
+      "name": "Restore # Honour on venerating a Maraketh Shrine",
+      "text": "Restore # Honour on venerating a Maraketh Shrine",
+      "pattern": "mar"
+    },
+    {
+      "id": 1628342674,
+      "name": "The Merchant has an additional Choice",
+      "text": "The Merchant has an additional Choice",
+      "pattern": "cho"
+    },
+    {
+      "id": 1944930474,
+      "name": "+#% to Honour Resistance",
+      "text": "+#% to Honour Resistance",
+      "pattern": "o ho"
+    },
+    {
+      "id": -956991076,
+      "name": "+#% to Maximum Honour Resistance",
+      "text": "+#% to Maximum Honour Resistance",
+      "pattern": "o m"
+    },
+    {
+      "id": -872314239,
+      "name": "Traps deal #% reduced Damage",
+      "text": "Traps deal #% reduced Damage",
+      "pattern": "ps"
+    },
+    {
+      "id": -158203954,
+      "name": "When you gain a Key #% chance to gain another",
+      "text": "When you gain a Key #% chance to gain another",
+      "pattern": "^w"
+    }
+  ]
+}

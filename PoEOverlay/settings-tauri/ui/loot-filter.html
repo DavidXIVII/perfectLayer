@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CompanionIO Loot Filter</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./loot-filter.css">
+  <script type="module" src="./loot-filter-workspace.js"></script>
+</head>
+<body>
+  <main class="filter-editor">
+    <header class="filter-header">
+      <h1>Loot Filter</h1>
+      <div class="filter-sources">
+        <select id="source" aria-label="Filter file"></select>
+        <button id="starter" type="button" class="secondary">New filter</button>
+        <button id="import" type="button" class="secondary">Import filter</button>
+        <details class="filter-file-actions">
+          <summary>File</summary>
+          <div class="filter-buttons">
+            <button id="reload" type="button" class="secondary">Refresh files</button>
+            <button id="restore" class="secondary" type="button" disabled>Restore backup</button>
+          </div>
+        </details>
+      </div>
+      <button id="close" class="secondary" type="button">Close</button>
+      <input id="import-file" type="file" accept=".filter" hidden>
+    </header>
+    <p id="selection"></p>
+    <section id="filter-start" class="filter-start" aria-labelledby="filter-start-title" hidden>
+      <div>
+        <h2 id="filter-start-title">Set up a PoE 2 loot filter</h2>
+        <p>Start with a preset, or open a filter you already use. Test drops and review your changes before publishing.</p>
+      </div>
+      <div class="filter-start-actions">
+        <button id="open-existing" type="button" class="primary">Open a .filter file</button>
+        <button id="get-started" type="button" class="secondary">Choose a preset</button>
+      </div>
+    </section>
+    <nav id="filter-views" class="filter-views" aria-label="Filter workspace" hidden>
+      <button id="browse-mode" type="button" aria-controls="detail" aria-pressed="true">Customize</button>
+      <button id="rules-mode" type="button" aria-controls="rule-browser detail" aria-pressed="false">Rules</button>
+      <button id="check-drop" type="button" aria-controls="drop-check" aria-pressed="false" disabled>Test items</button>
+      <button id="compare-mode" type="button" aria-controls="compare-filter" aria-pressed="false">Compare changes</button>
+    </nav>
+    <div class="filter-workspace" id="workspace" hidden>
+      <nav id="categories" aria-label="Loot categories" hidden></nav>
+      <details class="filter-browser" id="rule-browser" open>
+        <summary>Rule order <span id="rule-count"></span></summary>
+        <div class="filter-rule-list">
+          <input id="search" type="search" aria-label="Search rules" placeholder="Item, class, or section">
+          <div id="rules"></div>
+        </div>
+      </details>
+      <section class="filter-detail" aria-label="Filter settings" id="detail"></section>
+    <section id="drop-check" class="filter-detail filter-item-workspace" aria-labelledby="drop-check-title" hidden>
+      <form id="drop-check-form">
+        <h2 id="drop-check-title" tabindex="-1">Test items</h2>
+        <label>Sample drop<select id="sample-drop"><option value="">Choose a sample</option></select></label>
+        <label>Paste a PoE 2 item<textarea id="copied-drop" rows="2" placeholder="Hover over an item in PoE 2, copy it, then paste here."></textarea></label>
+        <p id="copied-drop-status" role="status"></p>
+        <div id="drop-check-preview" class="filter-preview-stage" hidden><button id="checked-item-label" class="filter-preview" type="button"></button></div>
+        <p id="drop-check-result" role="status"></p>
+        <p id="drop-check-before"></p>
+        <details id="drop-item-details" open>
+        <summary>Item details</summary>
+        <label>Base type<input name="BaseType" required></label>
+        <div class="filter-fields">
+          <label>Item class<input name="Class" placeholder="e.g. Currency"></label>
+          <label>Rarity<select name="Rarity"><option value="">Unknown</option><option>Normal</option><option>Magic</option><option>Rare</option><option>Unique</option></select></label>
+          <label>Area level<input name="AreaLevel" type="number" min="0"></label>
+          <label>Item level<input name="ItemLevel" type="number" min="0"></label>
+          <label>Stack size<input name="StackSize" type="number" min="1"></label>
+        </div>
+        <details>
+          <summary>Quality, corruption, and mirroring</summary>
+          <div class="filter-fields">
+            <label>Quality<input name="Quality" type="number" min="0"></label>
+            <label>Corrupted<select name="Corrupted"><option value="">Unknown</option><option>False</option><option>True</option></select></label>
+            <label>Mirrored<select name="Mirrored"><option value="">Unknown</option><option>False</option><option>True</option></select></label>
+          </div>
+        </details>
+        </details>
+        <ol id="drop-check-steps" hidden></ol>
+        <div class="filter-buttons">
+          <button id="override-checked-drop" class="secondary" type="button" hidden>Add item override</button>
+          <button class="primary" type="submit">Check rules</button>
+        </div>
+      </form>
+    </section>
+    <section id="compare-filter" class="filter-detail" aria-labelledby="compare-title" hidden>
+      <h2 id="compare-title" tabindex="-1">Compare changes</h2>
+      <p id="compare-state" role="status"></p>
+      <div class="filter-comparison">
+        <section aria-labelledby="original-source-title">
+          <h3 id="original-source-title">Original filter</h3>
+          <pre id="original-source" tabindex="0"></pre>
+        </section>
+        <section aria-labelledby="draft-source-title">
+          <h3 id="draft-source-title">Current draft</h3>
+          <pre id="draft-source" tabindex="0"></pre>
+        </section>
+      </div>
+    </section>
+    </div>
+    <footer>
+      <div class="filter-draft" id="draft-toolbar" hidden>
+        <span id="draft-state" aria-live="polite"></span>
+        <button id="undo-edit" type="button" class="secondary">Undo</button>
+        <button id="redo-edit" type="button" class="secondary">Redo</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <span id="filter-version" hidden></span>
+      <div class="filter-buttons">
+        <button id="add" class="secondary" type="button" disabled>Add item rule</button>
+        <button id="copy" class="secondary" type="button" disabled>Review copy</button>
+        <button id="apply" class="primary" type="button" disabled>Review &amp; publish</button>
+      </div>
+    </footer>
+    <dialog id="starter-dialog" aria-labelledby="starter-title">
+      <form id="starter-form">
+        <h2 id="starter-title">Start a PoE 2 filter</h2>
+        <label>Strictness<select id="strictness">
+          <option value="standard">Standard</option>
+          <option value="strict">Strict</option>
+        </select></label>
+        <p>Both highlight currency and waystones. Strict also hides common and magic armour and jewellery in level 65+ areas.</p>
+        <div class="filter-buttons">
+          <button id="cancel-starter" class="secondary" type="button">Cancel</button>
+          <button class="primary" type="submit">Create draft</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="add-rule" aria-labelledby="add-rule-title">
+      <form id="new-rule">
+        <h2 id="add-rule-title">Add item rule</h2>
+        <label>Exact item name<input id="new-base" list="known-bases" autocomplete="off" required></label>
+        <datalist id="known-bases"></datalist>
+        <label>Visibility<select id="new-visibility"><option>Show</option><option>Hide</option></select></label>
+        <label>Rarity<select id="new-rarity"><option value="">Any rarity</option><option>Normal</option><option>Magic</option><option>Rare</option><option>Unique</option></select></label>
+        <div class="filter-fields">
+          <label>Minimum area level<input id="new-min-area" type="number" min="1" max="100" placeholder="Any"></label>
+          <label>Maximum area level<input id="new-max-area" type="number" min="1" max="100" placeholder="Any"></label>
+        </div>
+        <p id="new-area-error" role="status"></p>
+        <p>This rule goes above the existing rules. When it matches, the filter stops there.</p>
+        <p id="new-rule-related" aria-live="polite"></p>
+        <div class="filter-buttons">
+          <button id="cancel-new-rule" class="secondary" type="button">Cancel</button>
+          <button class="primary" type="submit">Add rule</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="dialog"><form id="review">
+      <h2 id="review-title"></h2>
+      <p id="summary"></p>
+      <ul id="edited-rules"></ul>
+      <label id="copy-label" hidden>Copy name<input id="copy-name" maxlength="100"></label>
+      <div class="filter-buttons">
+        <button id="cancel" class="secondary" type="button">Cancel</button>
+        <button id="confirm" class="primary" type="submit">Apply</button>
+      </div>
+    </form></dialog>
+  </main>
+</body>
+</html>
