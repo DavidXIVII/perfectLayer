@@ -22,6 +22,7 @@ export function writePreviewClipboard(text) {
 
 export function createSettingsSession(desktop, onPriceSettingsSettled = () => {}) {
   const state = {};
+  let noticeTimeout;
   let applyingPriceSettings = false;
   const activity = {
     get applyingPriceSettings() { return applyingPriceSettings; },
@@ -46,7 +47,8 @@ export function createSettingsSession(desktop, onPriceSettingsSettled = () => {}
     const notice = $("#notice");
     notice.textContent = text;
     notice.classList.add("show");
-    setTimeout(() => notice.classList.remove("show"), 3500);
+    clearTimeout(noticeTimeout);
+    noticeTimeout = setTimeout(() => notice.classList.remove("show"), 3500);
   }
 
   async function call(action, payload = {}) {
