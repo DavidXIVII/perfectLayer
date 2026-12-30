@@ -3,6 +3,15 @@ use std::io::{self, Read, Seek, SeekFrom};
 
 const MAX_BYTES: u64 = 64 * 1024;
 
+#[tauri::command]
+pub fn copy_log_directory(window: tauri::WebviewWindow) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Debug logs are available only in Settings.".into());
+    }
+    let directory = crate::overlay_log_path::directory().map_err(|error| error.to_string())?;
+    crate::settings_bridge::copy(&directory.to_string_lossy()).map_err(|error| error.to_string())
+}
+
 fn recent_log(mut reader: impl Read + Seek) -> io::Result<String> {
     let length = reader.seek(SeekFrom::End(0))?;
     let start = length.saturating_sub(MAX_BYTES);

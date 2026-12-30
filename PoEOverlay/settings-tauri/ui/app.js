@@ -50,6 +50,11 @@ const session = createSettingsSession(desktop, () => {
 const { activity, message } = session;
 const priceStatus = createPriceStatus(session);
 const shell = createSettingsPage(overlayVersion);
+const versionButton = $("#settings-version");
+const versionLabel = versionButton.textContent;
+const about = createAboutView(overlayVersion, desktop, latest => {
+  versionButton.textContent = latest ? `${versionLabel} · Update available` : versionLabel;
+});
 const overview = createOverviewView(session, desktop, priceStatus);
 const ritual = createRitualView(session, priceStatus);
 const quickRegex = createQuickRegexView(session);
@@ -57,7 +62,7 @@ const savedSearches = createSavedSearchesView(session, quickRegex, navigate, ope
 const shortcuts = createShortcutsView(desktop, message);
 const views = {
   main: overview,
-  about: createAboutView(overlayVersion),
+  about,
   debug: createDebugView(desktop),
   shortcuts,
   ritual,
@@ -221,6 +226,7 @@ try {
   render();
   priceStatus.update();
   if (desktop) {
+    void about.checkUpdate();
     session.request("refresh_leagues", { price_path: session.state.price_path })
       .then(overview.updateLeagues)
       .catch(() => {});

@@ -351,13 +351,27 @@ test("Settings destinations fit a narrow window", { timeout: 60000 }, async t =>
   assert.deepEqual(failures, []);
 });
 
-async function desktopFixture(send, { entries = 0, holdSave = false } = {}) {
+async function desktopFixture(send, { entries = 0, holdSave = false, update = null, installed = false } = {}) {
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     (() => {
     let preview;
+    window.__OVERLAY_VERSION__ = "0.4.1";
+    window.updateDownloads = [];
+    window.upgrades = [];
+    window.updatePreparations = [];
+    window.logFolderCopies = 0;
     window.__TAURI_INTERNALS__ = { invoke: async (command, args) => {
       if (command === "overlay_shortcuts") return { settings: "", ritual: "", stash: "", runeshape: "", quickRegex: "" };
+      if (command === "check_stable_update") return { version: ${JSON.stringify(update)}, can_upgrade: ${installed} };
+      if (command === "download_stable_upgrade") {
+        window.updatePreparations.push(args);
+        return new Promise(resolve => { window.finishUpdateDownload = resolve; });
+      }
+      if (command === "install_stable_upgrade") return window.upgrades.push(args);
+      if (command === "read_debug_log") return "INFO Overlay started";
+      if (command === "copy_log_directory") return ++window.logFolderCopies;
+      if (command === "open_portable_update") return window.updateDownloads.push(args);
       if (command !== "request") return {};
       preview ??= import(location.origin + "/preview-host.js").then(({ createPreviewHost }) => createPreviewHost());
       if (${holdSave} && args.action === "save_regex") await new Promise(resolve => { window.finishSave = resolve; });
@@ -370,6 +384,65 @@ async function desktopFixture(send, { entries = 0, holdSave = false } = {}) {
     })();
   ` });
 }
+
+test("A portable copy offers the portable download when a newer Stable release is available", { timeout: 60000 }, async t => {
+  const { send, evaluate, origin } = await browser(t);
+  await desktopFixture(send, { update: "0.4.2" });
+  await send("Page.navigate", { url: origin + "/index.html" });
+  await until(() => evaluate('document.querySelector("#settings-version")?.textContent.includes("Update available")'));
+  await evaluate('document.querySelector("#settings-version").click()');
+  await until(() => evaluate('document.querySelector("#stable-update-downloads")?.hidden === false'));
+  assert.equal(await evaluate('document.querySelector("#stable-update-status").textContent'), "Stable v0.4.2 is available.");
+  assert.deepEqual(await evaluate("window.updateDownloads"), []);
+  assert.equal(await evaluate('document.querySelector("#stable-update-upgrade").hidden'), true);
+  assert.equal(await evaluate('document.querySelector("#stable-update-installer") === null'), true);
+  await evaluate('document.querySelector("#stable-update-portable").click()');
+  assert.deepEqual(await evaluate("window.updateDownloads"), [
+    { version: "0.4.2" },
+  ]);
+});
+
+test("An installed copy asks before installing a verified download", { timeout: 60000 }, async t => {
+  const { send, evaluate, origin } = await browser(t);
+  await desktopFixture(send, { update: "0.4.2", installed: true });
+  await send("Page.navigate", { url: origin + "/index.html" });
+  await until(() => evaluate('document.querySelector("#settings-version")?.textContent.includes("Update available")'));
+  await evaluate('document.querySelector("#settings-version").click()');
+  await until(() => evaluate('document.querySelector("#stable-update-upgrade")?.hidden === false'));
+  assert.equal(await evaluate('document.querySelector("#stable-update-portable").hidden'), true);
+  assert.equal(await evaluate('document.querySelector("#stable-update-installer") === null'), true);
+  assert.deepEqual(await evaluate("window.upgrades"), []);
+  await evaluate('document.querySelector("#stable-update-upgrade").click()');
+  await until(() => evaluate('typeof window.finishUpdateDownload === "function"'));
+  assert.deepEqual(await evaluate("window.updatePreparations"), [{ version: "0.4.2" }]);
+  assert.equal(await evaluate('document.querySelector("#confirm-update-install").hidden'), true);
+  await evaluate("window.finishUpdateDownload()");
+  await until(() => evaluate('!document.querySelector("#confirm-update-install").hidden'));
+  assert.deepEqual(await evaluate("window.upgrades"), []);
+  await evaluate('document.querySelector("#close-update-dialog").click()');
+  await until(() => evaluate('!document.querySelector("#update-dialog").open'));
+  assert.deepEqual(await evaluate("window.upgrades"), []);
+  await evaluate('document.querySelector("#stable-update-upgrade").click()');
+  await evaluate('document.querySelector("#confirm-update-install").click()');
+  await until(() => evaluate('document.querySelector("#update-dialog-status").textContent.startsWith("Setup started.")'));
+  assert.deepEqual(await evaluate("window.upgrades"), [{ version: "0.4.2" }]);
+  assert.equal(await evaluate('document.querySelector("#stable-update-upgrade").disabled'), true);
+});
+
+test("Debug copies the current log folder without displaying its path", { timeout: 60000 }, async t => {
+  const { send, evaluate, origin } = await browser(t);
+  await desktopFixture(send);
+  await send("Page.navigate", { url: origin + "/index.html" });
+  await until(() => evaluate('document.querySelector("[data-page=settings]")?.disabled === false'));
+  await evaluate('document.querySelector("[data-page=settings]").click()');
+  await until(() => evaluate('!document.querySelector("#settings-nav").hidden'));
+  await evaluate('document.querySelector("[data-subpage=debug]").click()');
+  await until(() => evaluate('document.querySelector("#debug-log")?.textContent.includes("Overlay started")'));
+  assert.equal(await evaluate('document.querySelector("#debug-status").textContent'), "Live overlay log");
+  await evaluate('document.querySelector("#copy-log-directory").click()');
+  await until(() => evaluate('document.querySelector("#debug-copy-status").textContent === "Log folder copied."'));
+  assert.equal(await evaluate("window.logFolderCopies"), 1);
+});
 
 test("A large regex library stays browseable and rapid searches show the latest input", { timeout: 60000 }, async t => {
   const { send, evaluate, origin } = await browser(t);
