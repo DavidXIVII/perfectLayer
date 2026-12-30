@@ -4,6 +4,9 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      source_sha:
+        type: string
     outputs:
       release_version:
         value: ${{ jobs.windows.outputs.release_version }}
@@ -22,6 +25,7 @@ jobs:
         id: checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.source_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Node.js
@@ -47,13 +51,14 @@ jobs:
           if ($version -match '^[0-9]+\.[0-9]+\.[0-9]+$') {
             "release_version=$version" >> $env:GITHUB_OUTPUT
           }
-      - name: Build and test Rust application
+      - name: Build Windows application
+        id: rust_build
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.toolchain.outcome == 'success' }}
+        run: cargo build --manifest-path PoEOverlay/Cargo.toml --locked
+      - name: Run Rust tests
         id: rust_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: |
-          cargo build --manifest-path PoEOverlay/Cargo.toml --locked
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo test --manifest-path PoEOverlay/Cargo.toml --locked
+        run: cargo test --manifest-path PoEOverlay/Cargo.toml --locked
       - name: Ritual replay tests
         id: replay_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
@@ -69,7 +74,7 @@ jobs:
         run: npm test --prefix PoEOverlay/settings-tauri
       - name: Settings browser tests
         id: browser_tests
-        if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.npm_ci.outcome == 'success' }}
         run: npm run test:browser --prefix PoEOverlay/settings-tauri
       - name: Build GitHub Pages preview
         id: pages_build
@@ -88,7 +93,8 @@ jobs:
             toolchain = 'Rust setup'
             release_tests = 'Release automation tests'
             version = 'Build version'
-            rust_tests = 'Rust application build and tests'
+            rust_build = 'Windows application build'
+            rust_tests = 'Rust tests'
             replay_tests = 'Ritual replay tests'
             npm_ci = 'Settings dependencies'
             settings_tests = 'Settings preview tests'
