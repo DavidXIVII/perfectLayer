@@ -381,8 +381,6 @@ impl AltarRow {
     }
 }
 
-pub(crate) const REWARD_CUTOFF_COLOR: [u8; 3] = [217, 131, 132];
-
 pub struct AltarPanel {
     report: u64,
     content: AltarContent,

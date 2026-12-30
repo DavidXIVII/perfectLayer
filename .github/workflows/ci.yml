@@ -40,18 +40,11 @@ jobs:
         id: rust_build
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo build --manifest-path PoEOverlay/Cargo.toml --locked
-      - name: Test overlay and native Settings code
+      - name: Run Cargo tests
         id: rust_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: |
           cargo test --manifest-path PoEOverlay/Cargo.toml --locked 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-rust.txt"
-          exit $LASTEXITCODE
-      - name: Test Ritual reward recognition
-        id: replay_tests
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          & ./PoEOverlay/tools/replay-ritual.ps1 -SelfTest 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-ritual.txt"
           exit $LASTEXITCODE
       - name: Install Settings test dependencies
         id: npm_ci
@@ -81,8 +74,7 @@ jobs:
             node = 'Node.js setup'
             toolchain = 'Rust setup'
             rust_build = 'Windows application build'
-            rust_tests = 'Test overlay and native Settings code'
-            replay_tests = 'Test Ritual reward recognition'
+            rust_tests = 'Cargo tests'
             npm_ci = 'Settings dependencies'
             settings_tests = 'Test Settings and loot filter logic'
             browser_tests = 'Test Settings and loot filter in a browser'

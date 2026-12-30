@@ -19,3 +19,7 @@
 ## Releases
 
 Read the [release guide](RELEASING.md) before setting up Git hooks, changing versions, or packaging the app. GitHub Actions publishes the release downloads.
+
+## Ritual recognition
+
+See [Replay the Ritual scanner](PoEOverlay/tools/ritual-replay/README.md) for diagnosing user screenshots and [Ritual troubleshooting](PoEOverlay/docs/ritual-handoff.md) for live pricing and display issues.

@@ -26,7 +26,7 @@ npm run test:browser --prefix PoEOverlay/settings-tauri
 
 The Vite preview can use a built Windows EXE to load live cache data. For live changes, open the affected Settings page, try the in-game shortcut, and check focus and display scaling.
 
-For Ritual matching changes, run the [offline replay tests](../tools/README.md) and use a labeled capture for new recognition regressions.
+For Ritual matching changes, run Cargo tests, then use [Ritual Replay](../tools/ritual-replay/README.md) with a labeled capture for new recognition regressions.
 
 For release tooling changes, run `node --test scripts/release.test.mjs` and `node scripts/build-pages.mjs`.
 
