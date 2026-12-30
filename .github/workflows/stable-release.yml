@@ -32,18 +32,26 @@ jobs:
           set -euo pipefail
           build_version="$(node scripts/release.mjs --build-version)"
           version="${build_version%%-*}"
-          node scripts/release.mjs --apply
-          if git diff --quiet -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock; then
-            echo 'No version bump is pending.'
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          refs=("refs/tags/$tag")
+          if [[ "$build_version" != "$version" ]]; then
+            node scripts/release.mjs --apply
+            if git diff --quiet -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock; then
+              echo 'No version bump is pending.'
+              exit 0
+            fi
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "chore(release): $tag" -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock
+            refs+=("HEAD:refs/heads/main")
+          elif [[ -n "$(git tag --points-at HEAD --list "$tag")" ]]; then
+            echo "$tag is already tagged. Use the original run to retry failed jobs."
             exit 0
           fi
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m "chore(release): v$version" -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock
           [[ "$(node scripts/release.mjs --build-version)" == "$version" ]]
-          git tag "v$version"
-          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$version"
+          git tag "$tag"
+          git push --atomic origin "${refs[@]}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish:
