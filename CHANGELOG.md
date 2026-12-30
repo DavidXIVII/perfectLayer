@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- keep the latest notice visible
+
 ## 0.4.0
 
 - First public Windows release with an installer and a portable executable.
