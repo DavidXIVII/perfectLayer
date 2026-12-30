@@ -468,3 +468,27 @@ test("compact yield shortcuts match the intended header and reject below-thresho
   const result = waystoneQuery(["nu"], ["gn"], "all", { ...allYields, tierMin: 15, revivesMax: 0, rare: true });
   assert.ok(result.length <= 250, `${result.length}/250`);
 });
+test("a newer Settings notice gets its full display time", async t => {
+  const broadcastChannel = globalThis.BroadcastChannel;
+  globalThis.BroadcastChannel = undefined;
+  const { createSettingsSession } = await import("./ui/settings-session.js").finally(() => {
+    globalThis.BroadcastChannel = broadcastChannel;
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const classes = new Set();
+  const notice = { classList: { add: name => classes.add(name), remove: name => classes.delete(name) } };
+  Object.defineProperty(globalThis, "document", {
+    value: { querySelector: () => notice }, configurable: true,
+  });
+  t.after(() => { delete globalThis.document; });
+
+  const { message } = createSettingsSession(null);
+  message("Settings applied.");
+  t.mock.timers.tick(3000);
+  message("Clipboard unavailable. Try again.");
+  t.mock.timers.tick(500);
+  assert.equal(notice.textContent, "Clipboard unavailable. Try again.");
+  assert.ok(classes.has("show"));
+  t.mock.timers.tick(3000);
+  assert.equal(classes.has("show"), false);
+});
