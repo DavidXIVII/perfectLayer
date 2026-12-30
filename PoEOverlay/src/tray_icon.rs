@@ -2,10 +2,12 @@ use super::{DefSubclassProc, OverlayMarker, SetWindowSubclass};
 use std::cell::Cell;
 use std::io;
 use std::ptr::null;
+use std::{thread, time::Duration};
 use windows_sys::Win32::Foundation::{HWND, POINT};
 use windows_sys::Win32::UI::{Shell::*, WindowsAndMessaging::*};
 
 const TRAY_MESSAGE: u32 = WM_APP + 1;
+const SHOW_SETTINGS: u32 = WM_APP + 2;
 const TRAY_ID: u32 = 1;
 const EXIT: usize = 1;
 const SETTINGS: usize = 2;
@@ -26,7 +28,7 @@ struct TrayState {
 
 impl TrayIcon {
     pub fn new() -> io::Result<Self> {
-        let window = OverlayMarker::create("CompanionIO", false, 0)?;
+        let window = OverlayMarker::create(&activation_title()?, false, 0)?;
         let mut tooltip = [0; 128];
         for (slot, letter) in tooltip.iter_mut().zip("CompanionIO".encode_utf16()) {
             *slot = letter;
@@ -70,6 +72,46 @@ impl TrayIcon {
     pub fn take_settings_request(&self) -> bool {
         self.state.settings_requested.replace(false)
     }
+
+    pub fn activate_existing() -> io::Result<bool> {
+        let title: Vec<u16> = activation_title()?.encode_utf16().chain([0]).collect();
+        // The first process may have claimed the mutex just before creating its tray window.
+        for _ in 0..20 {
+            let window = unsafe { FindWindowW(null(), title.as_ptr()) };
+            if !window.is_null() {
+                let pid = crate::game_window::window_process_id(window as usize);
+                unsafe {
+                    AllowSetForegroundWindow(pid);
+                    if PostMessageW(window, SHOW_SETTINGS, 0, 0) != 0 {
+                        return Ok(true);
+                    }
+                }
+            }
+            thread::sleep(Duration::from_millis(25));
+        }
+        Ok(false)
+    }
+}
+
+fn activation_title() -> io::Result<String> {
+    let executable = std::env::current_exe()?.canonicalize()?;
+    let identity = crate::market::digest(&executable.to_string_lossy(), 16);
+    Ok(format!("CompanionIO tray {identity}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_launch_uses_the_existing_tray_settings_request() {
+        let tray = TrayIcon::new().unwrap();
+        assert!(!tray.take_settings_request());
+        assert!(TrayIcon::activate_existing().unwrap());
+        OverlayMarker::dispatch_messages();
+        assert!(tray.take_settings_request());
+        assert!(!tray.take_settings_request());
+    }
 }
 
 impl TrayState {
@@ -106,6 +148,10 @@ unsafe extern "system" fn tray_message(
     let state = unsafe { &*(state as *const TrayState) };
     if message == state.taskbar_created && message != 0 {
         state.show();
+        return 0;
+    }
+    if message == SHOW_SETTINGS {
+        state.settings_requested.set(true);
         return 0;
     }
     if message == WM_COMMAND && lparam == 0 {

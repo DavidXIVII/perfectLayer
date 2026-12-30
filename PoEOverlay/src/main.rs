@@ -22,6 +22,7 @@ mod shortcuts;
 mod game_window;
 mod overlay_marker;
 mod item_artwork;
+mod instance;
 mod market;
 mod storage;
 mod ritual_altar;
@@ -369,6 +370,12 @@ fn run() -> io::Result<()> {
             "Unknown command. Start CompanionIO without command-line arguments.",
         ));
     }
+    let Some(_instance) = instance::claim()? else {
+        if !TrayIcon::activate_existing()? {
+            instance::show_running_notice();
+        }
+        return Ok(());
+    };
     let profile = if overlay_log_path::is_portable() { "portable" } else { "installed" };
     println!("CompanionIO started with the {profile} profile.");
     if !game_window::enable_per_monitor_dpi() {
@@ -376,6 +383,7 @@ fn run() -> io::Result<()> {
             "Could not enable per-monitor DPI awareness",
         ));
     }
+    let tray = TrayIcon::new()?;
     tauri_overlay::start(webview_command("--live-overlay")?)?;
 
     let directory = settings_bridge::price_directory()?;
@@ -395,7 +403,6 @@ fn run() -> io::Result<()> {
         })
         .collect::<io::Result<Vec<_>>>()?;
     let price_path = std::path::absolute(price_path)?;
-    let tray = TrayIcon::new()?;
 
     let mut initialize_prices = snapshot.is_none().then(|| {
         let path = price_path.clone();
