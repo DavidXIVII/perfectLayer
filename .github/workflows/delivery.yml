@@ -3,6 +3,11 @@ name: CD
 on:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      release_sha:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -10,11 +15,12 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    with:
+      source_sha: ${{ inputs.release_sha || github.sha }}
 
   pages:
     name: Publish GitHub Pages
-    if: github.ref == 'refs/heads/main'
-    needs: [ci, package]
+    needs: release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,6 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -43,11 +50,12 @@ jobs:
 
   package:
     name: Build and test Windows packages
-    needs: ci
+    if: inputs.release_sha != ''
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -104,7 +112,7 @@ jobs:
 
   release:
     name: Publish Windows release from main
-    if: github.ref == 'refs/heads/main' && vars.PUBLISH_WINDOWS_RELEASES == 'true' && needs.ci.outputs.release_version != ''
+    if: inputs.release_sha != ''
     needs: [ci, package]
     runs-on: ubuntu-latest
     permissions:
@@ -115,6 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v4
@@ -124,28 +133,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ needs.ci.outputs.release_version }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
         run: |
           set -euo pipefail
           [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$RELEASE_VERSION"
           tagged_commit="$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)"
-          if [[ -n "$tagged_commit" && "$tagged_commit" != "$GITHUB_SHA" ]]; then
-            echo "$tag already points to a different commit." >&2
+          if [[ "$tagged_commit" != "$RELEASE_SHA" ]]; then
+            echo "$tag does not point to the prepared release commit." >&2
             exit 1
           fi
           sha256sum CompanionIO-Setup.exe CompanionIO.exe > SHA256SUMS.txt
           if draft="$(gh release view "$tag" --json isDraft --jq .isDraft)"; then
-            if [[ "$draft" == "false" && "$tagged_commit" == "$GITHUB_SHA" ]]; then
+            if [[ "$draft" == "false" ]]; then
               echo "$tag is already published."
               exit 0
-            fi
-            target="$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)"
-            if [[ "$draft" != "true" || ( "$tagged_commit" != "$GITHUB_SHA" && "$target" != "$GITHUB_SHA" ) ]]; then
-              echo "$tag has an existing release for a different target." >&2
-              exit 1
             fi
             gh release upload "$tag" CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt --clobber
             gh release edit "$tag" --draft=false
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
+            gh release create "$tag" --verify-tag --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
           fi

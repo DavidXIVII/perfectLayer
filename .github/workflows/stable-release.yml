@@ -1,0 +1,59 @@
+name: Cut Stable release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Commit and tag the next Stable version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Bump and tag
+        id: tag
+        run: |
+          set -euo pipefail
+          build_version="$(node scripts/release.mjs --build-version)"
+          version="${build_version%%-*}"
+          node scripts/release.mjs --apply
+          if git diff --quiet -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock; then
+            echo 'No version bump is pending.'
+            exit 0
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "chore(release): v$version" -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock
+          [[ "$(node scripts/release.mjs --build-version)" == "$version" ]]
+          git tag "v$version"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$version"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Build and publish the tagged release
+    needs: prepare
+    if: needs.prepare.outputs.release_sha != ''
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/delivery.yml
+    with:
+      release_sha: ${{ needs.prepare.outputs.release_sha }}

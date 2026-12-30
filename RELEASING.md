@@ -49,15 +49,17 @@ In interactive Setup, choose **Do not uninstall** for an in-place upgrade. Setup
 
 ## Publish through GitHub
 
-[CI](.github/workflows/ci.yml) builds the Windows app and runs the Rust, Ritual replay, Settings, browser, and Pages checks on PRs and manual runs. Open the Windows check summary for results. Ritual recognition tests use the checked-in artwork signatures offline.
+[PR CI](.github/workflows/ci.yml) builds the Windows app for the Settings preview tests and runs Rust tests, offline Ritual replay, and release and Pages checks. Manual CI runs also run the Settings browser tests. Open the Windows check summary for results.
 
-[CD](.github/workflows/delivery.yml) runs when a push updates `main`, including PR merges. It tests the merged commit, attaches both Windows packages to the run, and deploys the site. Set **GitHub Actions** as the source under **Settings → Pages**. To build the site locally, run `node scripts/build-pages.mjs`.
+[Delivery](.github/workflows/delivery.yml) builds the Windows app and runs the full checks when a push updates `main`, including PR merges. The public site deploys as part of a Stable release. Set **GitHub Actions** as the source under **Settings → Pages**. To build the site locally, run `node scripts/build-pages.mjs`.
 
 ### Cut a Stable release
 
-Before the first public release, test Setup on clean Windows x64, including a machine without WebView2. Check Settings, price refresh, league switching, browser examples, live overlays, Ritual rerolls, and preferences after an upgrade. Once those checks pass and the repository permissions are ready, set `PUBLISH_WINDOWS_RELEASES` to `true` in the repository variables.
+Before the first public release, test Setup on clean Windows x64, including a machine without WebView2. Check Settings, price refresh, league switching, browser examples, live overlays, Ritual rerolls, and preferences after an upgrade.
 
 1. Fetch the release tags and run `node scripts/release.mjs`. The highest-impact Conventional Commit sets the bump. Breaking changes bump major from 1.0 onward and minor before 1.0. Features bump minor. Fixes and performance improvements bump patch. Compatibility metadata alone leaves the version unchanged.
-2. From a clean tree, run `node scripts/release.mjs --apply` once to update `Cargo.toml` and `Cargo.lock`. Rebuild and test both packages.
-3. Squash-merge the release PR with the title `chore(release): vX.Y.Z`. CD tags the tested commit and publishes the installer, portable EXE, and `SHA256SUMS.txt`. Regular merges produce test builds.
+2. Open **Actions → Cut Stable release → Run workflow** and choose `main`. The workflow updates `Cargo.toml` and `Cargo.lock`, commits them, and pushes the commit and its matching tag together. Contributors can merge regular PRs without editing either version file.
+3. The same run checks the tagged commit and builds and tests the installer and portable EXE in parallel. When both jobs pass, it publishes the binaries and `SHA256SUMS.txt`, then builds and deploys the site from that same tagged commit. If testing, publishing, or deployment fails after the tag is pushed, use **Re-run failed jobs** on that run.
 4. Check that all three files appear on the GitHub release and that the Pages download links work. Record only the PoE 2 patch you tested, using its exact label from the [official patch notes](https://pathofexile2.com/community/patch-notes). Track this separately from the CompanionIO version.
+
+Repository rules must allow the release workflow's `GITHUB_TOKEN` to push the release commit to `main` and create the version tag. A concurrent update to `main` can reject the atomic push. In that case, start a new run from current `main`.
