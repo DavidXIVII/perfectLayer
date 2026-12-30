@@ -2,6 +2,11 @@ name: Cut Stable release
 
 on:
   workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Full SHA of a checked commit on main
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -12,13 +17,14 @@ concurrency:
 
 jobs:
   prepare:
-    name: Commit and tag the next Stable version
+    name: Prepare the selected Stable snapshot
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     outputs:
-      release_sha: ${{ steps.tag.outputs.sha }}
+      release_sha: ${{ steps.snapshot.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,36 +32,47 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Bump and tag
-        id: tag
+      - name: Verify source and calculate version
+        id: snapshot
+        env:
+          SOURCE_SHA: ${{ inputs.source_commit }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          build_version="$(node scripts/release.mjs --build-version)"
-          version="${build_version%%-*}"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tag="v$version"
-          refs=("refs/tags/$tag")
-          if [[ "$build_version" != "$version" ]]; then
-            node scripts/release.mjs --apply
-            if git diff --quiet -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock; then
-              echo 'No version bump is pending.'
-              exit 0
-            fi
-            git -c user.name='github-actions[bot]' \
-                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-                commit -m "chore(release): $tag" -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock
-            refs+=("HEAD:refs/heads/main")
-          elif [[ -n "$(git tag --points-at HEAD --list "$tag")" ]]; then
-            echo "$tag is already tagged. Use the original run to retry failed jobs."
+          [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          checked="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/delivery.yml/runs" \
+            -X GET -f head_sha="$SOURCE_SHA" -f event=push -f branch=main -f status=success \
+            --jq '.workflow_runs | length')"
+          if [[ "$checked" == 0 ]]; then
+            echo 'The selected commit needs successful main delivery checks.' >&2
+            exit 1
+          fi
+          baseline="$(gh release view --json tagName --jq .tagName)"
+          version="$(node scripts/release.mjs --prepare-stable "$baseline" "$SOURCE_SHA")"
+          if [[ -z "$version" ]]; then
+            echo "No release-worthy commits after $baseline at $SOURCE_SHA." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          [[ "$(node scripts/release.mjs --build-version)" == "$version" ]]
-          git tag "$tag"
-          git push --atomic origin "${refs[@]}"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git add -- PoEOverlay/Cargo.toml PoEOverlay/Cargo.lock CHANGELOG.md
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "chore(release): v$version" -m "Release-Source: $SOURCE_SHA"
+          ref="refs/heads/release/v$version"
+          if existing="$(git rev-parse --verify --quiet "refs/remotes/origin/release/v$version")"; then
+            [[ "$(git rev-parse "$existing^")" == "$SOURCE_SHA" ]]
+            [[ "$(git rev-parse "$existing^{tree}")" == "$(git rev-parse 'HEAD^{tree}')" ]]
+            sha="$existing"
+          else
+            git push origin "HEAD:$ref"
+            sha="$(git rev-parse HEAD)"
+          fi
+          echo "Release v$version from $SOURCE_SHA ($sha)" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   publish:
-    name: Build and publish the tagged release
+    name: Build and publish the Stable snapshot
     needs: prepare
     if: needs.prepare.outputs.release_sha != ''
     permissions:

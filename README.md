@@ -1,27 +1,25 @@
 # CompanionIO
 
-CompanionIO is a Windows x64 overlay for Path of Exile 2. It shows stash and Runeshaping prices, identifies Ritual rewards, and keeps saved searches available in game.
+[![Stable release](https://img.shields.io/github/v/release/DavidXIVII/perfectLayer?label=stable)](https://github.com/DavidXIVII/perfectLayer/releases/latest)
+[![Main checks](https://github.com/DavidXIVII/perfectLayer/actions/workflows/delivery.yml/badge.svg?branch=main)](https://github.com/DavidXIVII/perfectLayer/actions/workflows/delivery.yml)
 
-## Use CompanionIO
+CompanionIO is a Windows overlay for Path of Exile 2. It helps you compare rewards, price items in your stash, and reuse searches while you play.
 
-Download **CompanionIO-Setup.exe** from [Windows releases](https://github.com/DavidXIVII/perfectLayer/releases). Setup includes WebView2 for PCs that need it. The portable **CompanionIO.exe** runs on PCs with WebView2 already installed. Live prices need an internet connection. Runeshaping recognition uses Windows English OCR support.
+[Website and interactive demos](https://davidxivii.github.io/perfectLayer/) · [Download Stable](https://github.com/DavidXIVII/perfectLayer/releases/latest) · [Changelog](CHANGELOG.md)
 
-1. Start CompanionIO and click its Windows tray icon to open Settings.
-2. In **Overview**, select your league and wait for the price status to show that prices are current.
-3. Focus Path of Exile 2 and open the panel you want to scan. Stash, Ritual, and Runeshaping price scans currently require a **2560 × 1440 game window**. The size refers to the area inside the window frame.
+## Features
 
-| Default shortcut | Action |
-| --- | --- |
-| Ctrl+Shift+Space | Open Settings while the game is focused |
-| Ctrl+Z | Scan the current panel or refresh an open Ritual report |
-| Ctrl+Shift+Z | Scan a unique reward while hovering its tooltip in Ritual Favours |
-| Ctrl+Shift+R | Open or hide Quick Regex |
+- **Ritual rewards** surfaces valuable Favours and helps you find them in the reward grid. [Ritual guide](docs/tools.md#ritual-rewards)
+- **Stash prices** shows estimated prices for supported stash items and the value of a stack. [Stash guide](docs/tools.md#stash-prices)
+- **Runeshaping** helps you compare reward estimates and open available trade searches. [Runeshaping guide](docs/tools.md#runeshaping)
+- **Quick Regex and Regex Builder** help you make, organize, and reuse in-game searches. [Quick Regex guide](docs/tools.md#quick-regex) · [Regex Builder guide](docs/tools.md#regex-builder-and-index)
+- **Loot Filter Editor** lets you adjust and test rules before publishing a local filter. [Loot Filter guide](docs/tools.md#loot-filter-editor)
 
-Change these bindings under **Settings → Shortcuts**.
+## Getting started
 
-Supported stash tabs and sections include Currency, Ritual, Fragments, Essences, Delirium, Abyss, Breach, Expedition, Runes, Kalguuran Runes, Soul Cores, Idols, and Ancient Augments.
+Run **CompanionIO-Setup.exe** on Windows x64. Setup can install WebView2 if needed. The portable EXE requires WebView2 to be installed already. Live price estimates require an internet connection, a supported game panel, and a **2560 × 1440 game client area**.
 
-See the [troubleshooting guide](docs/troubleshooting.md) for scan failures, price status, and Windows data locations.
+Start CompanionIO, open Settings from the tray icon, and choose your Path of Exile 2 league. See the [tool guides](docs/tools.md) for shortcuts and feature requirements, or [troubleshooting](docs/troubleshooting.md) if a scan fails.
 
 ## Contribute
 
