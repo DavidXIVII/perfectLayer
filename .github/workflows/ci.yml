@@ -53,7 +53,7 @@ jobs:
           }
       - name: Build Windows application
         id: rust_build
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.toolchain.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo build --manifest-path PoEOverlay/Cargo.toml --locked
       - name: Run Rust tests
         id: rust_tests

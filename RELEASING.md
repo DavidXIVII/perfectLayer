@@ -49,7 +49,7 @@ In interactive Setup, choose **Do not uninstall** for an in-place upgrade. Setup
 
 ## Publish through GitHub
 
-[PR CI](.github/workflows/ci.yml) runs Rust tests, offline Ritual replay, Settings preview tests, and release and Pages checks. Manual CI runs also build the Windows app and run the Settings browser tests. Open the Windows check summary for results.
+[PR CI](.github/workflows/ci.yml) builds the Windows app for the Settings preview tests and runs Rust tests, offline Ritual replay, and release and Pages checks. Manual CI runs also run the Settings browser tests. Open the Windows check summary for results.
 
 [Delivery](.github/workflows/delivery.yml) builds the Windows app and runs the full checks when a push updates `main`, including PR merges. The public site deploys as part of a Stable release. Set **GitHub Actions** as the source under **Settings → Pages**. To build the site locally, run `node scripts/build-pages.mjs`.
 
