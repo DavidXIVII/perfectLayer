@@ -62,6 +62,24 @@ jobs:
         with:
           node-version: "24"
       - run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Restore Cargo dependencies and release build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: PoEOverlay -> target/delivery
+          shared-key: windows-packages
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Find npm cache directory
+        id: npm-cache
+        shell: pwsh
+        run: |
+          $cache = npm config get cache
+          if ($LASTEXITCODE -ne 0 -or !$cache) { throw 'Could not locate the npm cache.' }
+          "path=$cache" >> $env:GITHUB_OUTPUT
+      - name: Cache npm installer tooling
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.npm-cache.outputs.path }}
+          key: npm-installer-${{ runner.os }}-${{ hashFiles('scripts/build-installer.ps1') }}
       - name: Build portable EXE and installer
         shell: pwsh
         run: |
@@ -139,7 +157,7 @@ jobs:
           [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$RELEASE_VERSION"
           tagged_commit="$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)"
-          if [[ "$tagged_commit" != "$RELEASE_SHA" ]]; then
+          if [[ -n "$tagged_commit" && "$tagged_commit" != "$RELEASE_SHA" ]]; then
             echo "$tag does not point to the prepared release commit." >&2
             exit 1
           fi
@@ -152,5 +170,5 @@ jobs:
             gh release upload "$tag" CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt --clobber
             gh release edit "$tag" --draft=false
           else
-            gh release create "$tag" --verify-tag --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
+            gh release create "$tag" --target "$RELEASE_SHA" --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
           fi

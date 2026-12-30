@@ -1,0 +1,72 @@
+name: PR test report
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            // Read GitHub metadata only. Fork test logs stay in the unprivileged artifact.
+            const run = context.payload.workflow_run;
+            if (!run.head_repository) return;
+            const repo = context.repo;
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...repo, state: "open", head: `${run.head_repository.owner.login}:${run.head_branch}`
+            });
+            const targets = pulls.filter(pr => pr.head.sha === run.head_sha &&
+              pr.head.repo?.id === run.head_repository.id);
+            if (!targets.length) return;
+
+            const { data: { jobs } } = await github.rest.actions.listJobsForWorkflowRunAttempt({
+              ...repo, run_id: run.id, attempt_number: run.run_attempt
+            });
+            const steps = jobs.find(job => job.name === "Windows checks")?.steps ?? [];
+            const checks = [
+              "Release automation tests", "Build Windows application", "Run Rust tests",
+              "Ritual replay tests", "Settings preview tests", "Settings browser tests",
+              "Build GitHub Pages preview"
+            ];
+            const statuses = { success: "Passed", failure: "Failed", skipped: "Skipped", cancelled: "Cancelled" };
+            const rows = checks.map(name => {
+              const step = steps.find(step => step.name === name);
+              return `| ${name} | ${statuses[step?.conclusion] ?? "Unavailable"} |`;
+            });
+            const { data: { artifacts } } = await github.rest.actions.listWorkflowRunArtifacts({
+              ...repo, run_id: run.id, name: `test-report-${run.run_attempt}`
+            });
+            const artifact = artifacts.find(artifact => !artifact.expired);
+            const marker = "<!-- companionio-test-report -->";
+            const body = [
+              marker, "### CompanionIO CI", "",
+              `Result **${statuses[run.conclusion] ?? "Unavailable"}** for \`${run.head_sha.slice(0, 7)}\`.`,
+              "", "| Check | Result |", "| --- | --- |", ...rows, "",
+              `[CI run and logs](${run.html_url})` +
+                (artifact ? ` · [Download test report](${run.html_url}/artifacts/${artifact.id})` : "")
+            ].join("\n");
+
+            for (const pr of targets) {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                ...repo, issue_number: pr.number
+              });
+              const existing = comments.find(comment => comment.user?.login === "github-actions[bot]" &&
+                comment.body?.startsWith(marker));
+              const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
+              if (current.state !== "open" || current.head.sha !== run.head_sha) continue;
+              if (existing) {
+                await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ ...repo, issue_number: pr.number, body });
+              }
+            }

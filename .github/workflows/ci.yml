@@ -33,14 +33,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: PoEOverlay/settings-tauri/package-lock.json
       - name: Set up Rust
         id: toolchain
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Restore Cargo dependencies and build cache
+        if: steps.toolchain.outcome == 'success'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: PoEOverlay
+          shared-key: windows-checks
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Release automation tests
         id: release_tests
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: node --test scripts/release.test.mjs
+        run: |
+          node --test scripts/release.test.mjs 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-release.txt"
+          exit $LASTEXITCODE
       - name: Identify stable release build
         id: version
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
@@ -58,12 +69,16 @@ jobs:
       - name: Run Rust tests
         id: rust_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: cargo test --manifest-path PoEOverlay/Cargo.toml --locked
+        run: |
+          cargo test --manifest-path PoEOverlay/Cargo.toml --locked 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-rust.txt"
+          exit $LASTEXITCODE
       - name: Ritual replay tests
         id: replay_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         shell: pwsh
-        run: ./PoEOverlay/tools/replay-ritual.ps1 -SelfTest
+        run: |
+          & ./PoEOverlay/tools/replay-ritual.ps1 -SelfTest 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-ritual.txt"
+          exit $LASTEXITCODE
       - name: Install Settings test dependencies
         id: npm_ci
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
@@ -71,11 +86,15 @@ jobs:
       - name: Settings preview tests
         id: settings_tests
         if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
-        run: npm test --prefix PoEOverlay/settings-tauri
+        run: |
+          npm test --prefix PoEOverlay/settings-tauri 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-settings.txt"
+          exit $LASTEXITCODE
       - name: Settings browser tests
         id: browser_tests
         if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.npm_ci.outcome == 'success' }}
-        run: npm run test:browser --prefix PoEOverlay/settings-tauri
+        run: |
+          npm run test:browser --prefix PoEOverlay/settings-tauri 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-browser.txt"
+          exit $LASTEXITCODE
       - name: Build GitHub Pages preview
         id: pages_build
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
@@ -119,3 +138,11 @@ jobs:
             "Open the [workflow logs]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID) for the command output and failing assertions."
           )
           $report >> $env:GITHUB_STEP_SUMMARY
+          $report | Set-Content "$env:RUNNER_TEMP/test-report-summary.md"
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-report-*
+          if-no-files-found: error

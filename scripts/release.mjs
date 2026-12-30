@@ -7,6 +7,7 @@ const rootUrl = new URL("../", import.meta.url);
 const root = fileURLToPath(rootUrl);
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const changelogPath = new URL("CHANGELOG.md", rootUrl);
 const manifests = [
   ["PoEOverlay/Cargo.toml", /^(version = ")([^"]+)(")/m],
   ["PoEOverlay/Cargo.lock", /(name = "poe-overlay"\r?\nversion = ")([^"]+)(")/],
@@ -38,10 +39,26 @@ function readManifests() {
 }
 
 function nearestRelease() {
-  const tags = git("tag", "--merged", "HEAD", "--list", "v[0-9]*")
+  const tags = git("tag", "--sort=-version:refname", "--list", "v[0-9]*")
     .split("\n").filter(tag => stableVersion.test(tag.slice(1)));
-  if (!tags.length) return null;
-  return git("describe", "--tags", "--abbrev=0", ...tags.flatMap(tag => ["--match", tag]), "HEAD");
+  for (const tag of tags) {
+    const source = releaseSource(tag);
+    try {
+      git("merge-base", "--is-ancestor", source, "HEAD");
+      return { version: tag.slice(1), source };
+    } catch (error) {
+      if (error.status !== 1) throw error;
+    }
+  }
+  return null;
+}
+
+function releaseSource(tag) {
+  const commit = git("rev-parse", "--verify", "--end-of-options", `refs/tags/${tag}^{commit}`);
+  const source = git("show", "-s", "--format=%(trailers:key=Release-Source,valueonly)", commit);
+  if (!source) return commit;
+  if (source !== git("rev-parse", `${commit}^`)) throw new Error(`Invalid release source on ${tag}.`);
+  return source;
 }
 
 function commitsSince(from) {
@@ -63,13 +80,50 @@ export function currentBuildVersion() {
   const { current } = readManifests();
   // The post-commit build runs before a stable release is tagged.
   if (isReleaseCommit(git("log", "-1", "--format=%s"), current)) return current;
-  const from = nearestRelease();
+  const release = nearestRelease();
   const head = git("rev-parse", "HEAD");
-  const isRelease = from === `v${current}` && git("rev-parse", `${from}^{commit}`) === head;
-  return buildLabel(from ? from.slice(1) : current, isRelease ? [] : commitsSince(from), head.slice(0, 7), isRelease);
+  const isRelease = release?.version === current && release.source === head;
+  return buildLabel(release?.version ?? current, isRelease ? [] : commitsSince(release?.source), head.slice(0, 7), isRelease);
+}
+
+function writeVersion(files, next) {
+  for (const file of files) {
+    writeFileSync(file.path, file.content.replace(file.pattern, (_, before, _version, after) => before + next + after));
+  }
+}
+
+export function releaseNotes(version, commits, changelog) {
+  const notes = commits.filter(message => ["major", "minor", "patch"].includes(classifyCommit(message)));
+  const bullets = notes.map(message => `- ${message.split(/\r?\n/, 1)[0].replace(/^[^:]+: /, "")}`);
+  const history = changelog.split(/^## /m).slice(1).filter(section => stableVersion.test(section.split(/\r?\n/, 1)[0]));
+  return ["# Changelog", `## ${version}\n\n${bullets.join("\n")}`, ...history.map(section => `## ${section.trim()}`)].join("\n\n") + "\n";
+}
+
+function prepareStable(tag, source) {
+  if (!stableVersion.test(tag.slice(1)) || !tag.startsWith("v") || !/^[a-f0-9]{40}$/.test(source)) {
+    throw new Error("Expected a Stable tag and a full source commit SHA.");
+  }
+  if (git("status", "--porcelain")) throw new Error("Start the release from a clean working tree.");
+  const baseline = releaseSource(tag);
+  git("switch", "--detach", source);
+  const commits = commitsSince(baseline);
+  const version = nextVersion(tag.slice(1), commits);
+  if (version === tag.slice(1)) return;
+  const { files } = readManifests();
+  const priorTag = `refs/tags/${tag}`;
+  const changelog = git("ls-tree", "--name-only", priorTag, "--", "CHANGELOG.md")
+    ? git("show", `${priorTag}:CHANGELOG.md`)
+    : git("ls-tree", "--name-only", "HEAD", "--", "CHANGELOG.md") ? readFileSync(changelogPath, "utf8") : "";
+  writeVersion(files, version);
+  writeFileSync(changelogPath, releaseNotes(version, commits, changelog));
+  console.log(version);
 }
 
 function run(args) {
+  if (args.length === 3 && args[0] === "--prepare-stable") {
+    prepareStable(args[1], args[2]);
+    return;
+  }
   if (args.length === 1 && args[0] === "--build-version") {
     console.log(currentBuildVersion());
     return;
@@ -82,17 +136,14 @@ function run(args) {
     else throw new Error("Usage: node scripts/release.mjs [--from <ref>] [--apply] or --build-version");
   }
   const { files, current } = readManifests();
-  if (from === undefined) {
-    from = nearestRelease();
-    if (from && from.slice(1) !== current) throw new Error(`Current version ${current} differs from release tag ${from}.`);
-  }
-  const next = nextVersion(current, commitsSince(from));
-  console.log(`Overlay ${current} → ${next} (${from || "branch history"})`);
-  if (apply && next !== current) {
+  const release = from === undefined ? nearestRelease() : null;
+  from ??= release?.source;
+  const baselineVersion = release?.version ?? current;
+  const next = nextVersion(baselineVersion, commitsSince(from));
+  console.log(`Overlay ${baselineVersion} → ${next} (${from || "branch history"})`);
+  if (apply && next !== baselineVersion) {
     if (git("status", "--porcelain")) throw new Error("Start the release from a clean working tree.");
-    for (const file of files) {
-      writeFileSync(file.path, file.content.replace(file.pattern, (_, before, _version, after) => before + next + after));
-    }
+    writeVersion(files, next);
   }
 }
 
