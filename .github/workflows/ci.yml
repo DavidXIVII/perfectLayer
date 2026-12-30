@@ -3,13 +3,6 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      source_sha:
-        type: string
-    outputs:
-      release_version:
-        value: ${{ jobs.windows.outputs.release_version }}
 
 permissions:
   contents: read
@@ -18,14 +11,11 @@ jobs:
   windows:
     name: Windows checks
     runs-on: windows-2025
-    outputs:
-      release_version: ${{ steps.version.outputs.release_version }}
     steps:
       - name: Check out source
         id: checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Node.js
@@ -46,33 +36,17 @@ jobs:
           workspaces: PoEOverlay
           shared-key: windows-checks
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Release automation tests
-        id: release_tests
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: |
-          node --test scripts/release.test.mjs 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-release.txt"
-          exit $LASTEXITCODE
-      - name: Identify stable release build
-        id: version
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          $version = node scripts/release.mjs --build-version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($version -match '^[0-9]+\.[0-9]+\.[0-9]+$') {
-            "release_version=$version" >> $env:GITHUB_OUTPUT
-          }
       - name: Build Windows application
         id: rust_build
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo build --manifest-path PoEOverlay/Cargo.toml --locked
-      - name: Run Rust tests
+      - name: Test overlay and native Settings code
         id: rust_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: |
           cargo test --manifest-path PoEOverlay/Cargo.toml --locked 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-rust.txt"
           exit $LASTEXITCODE
-      - name: Ritual replay tests
+      - name: Test Ritual reward recognition
         id: replay_tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         shell: pwsh
@@ -83,22 +57,18 @@ jobs:
         id: npm_ci
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: npm ci --prefix PoEOverlay/settings-tauri
-      - name: Settings preview tests
+      - name: Test Settings and loot filter logic
         id: settings_tests
         if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
         run: |
           npm test --prefix PoEOverlay/settings-tauri 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-settings.txt"
           exit $LASTEXITCODE
-      - name: Settings browser tests
+      - name: Test Settings and loot filter in a browser
         id: browser_tests
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.npm_ci.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.npm_ci.outcome == 'success' }}
         run: |
           npm run test:browser --prefix PoEOverlay/settings-tauri 2>&1 | Tee-Object "$env:RUNNER_TEMP/test-report-browser.txt"
           exit $LASTEXITCODE
-      - name: Build GitHub Pages preview
-        id: pages_build
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: node scripts/build-pages.mjs
       - name: Report check results
         if: ${{ always() }}
         shell: pwsh
@@ -110,15 +80,12 @@ jobs:
             checkout = 'Source checkout'
             node = 'Node.js setup'
             toolchain = 'Rust setup'
-            release_tests = 'Release automation tests'
-            version = 'Build version'
             rust_build = 'Windows application build'
-            rust_tests = 'Rust tests'
-            replay_tests = 'Ritual replay tests'
+            rust_tests = 'Test overlay and native Settings code'
+            replay_tests = 'Test Ritual reward recognition'
             npm_ci = 'Settings dependencies'
-            settings_tests = 'Settings preview tests'
-            browser_tests = 'Settings browser tests'
-            pages_build = 'GitHub Pages preview'
+            settings_tests = 'Test Settings and loot filter logic'
+            browser_tests = 'Test Settings and loot filter in a browser'
           }
           $report = @(
             '## CompanionIO CI report'

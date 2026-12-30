@@ -25,6 +25,7 @@ Start CompanionIO, open Settings from the tray icon, and choose your Path of Exi
 
 | Goal | Guide |
 | --- | --- |
+| Start working in the repo | [Contributor and agent guide](AGENTS.md#start-here) |
 | Build, run, or test the desktop app and browser previews | [Development guide](PoEOverlay/settings-tauri/README.md) |
 | Review product behavior | [Product brief](PRODUCT.md) |
 | Check the visual direction | [Settings design](DESIGN.md) and [in-game design](PoEOverlay/DESIGN.md) |
