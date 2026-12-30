@@ -6,7 +6,7 @@ checked="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/delivery.yml/runs"
   -X GET -f head_sha="$SOURCE_SHA" -f event=push -f branch=main -f status=success \
   --jq '.workflow_runs | length')"
 if [[ "$checked" == 0 ]]; then
-  echo 'The selected commit needs successful main delivery checks.' >&2
+  echo 'The selected commit needs a successful Verify main commit run.' >&2
   exit 1
 fi
 baseline="$(gh release view --json tagName --jq .tagName)"
@@ -31,3 +31,4 @@ else
 fi
 echo "Release v$version from $SOURCE_SHA ($sha)" >> "$GITHUB_STEP_SUMMARY"
 echo "sha=$sha" >> "$GITHUB_OUTPUT"
+echo "version=$version" >> "$GITHUB_OUTPUT"

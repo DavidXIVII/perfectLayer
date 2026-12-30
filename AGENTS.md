@@ -1,5 +1,13 @@
 # Repository instructions
 
+## Start here
+
+- **Stack.** CompanionIO is a Windows x64 overlay written in Rust 2024 with Win32 APIs and Tauri 2/WebView2. Settings and the browser preview use HTML, CSS, JavaScript, and Vite.
+- **Code.** Start in [`PoEOverlay/src`](PoEOverlay/src/) for the native overlay, [`settings-tauri/src`](PoEOverlay/settings-tauri/src/) for Tauri commands, and [`settings-tauri/ui`](PoEOverlay/settings-tauri/ui/) for views and shared components. See the [code map](PoEOverlay/settings-tauri/README.md#code-map) for feature entry points.
+- **Design.** Read the [Settings design](DESIGN.md) or [in-game overlay design](PoEOverlay/DESIGN.md) for the surface you're changing. Reuse the shared UI components where they fit.
+- **Windows.** Use stable Rust with the MSVC toolchain, Visual Studio C++ Build Tools, WebView2, Node.js 24, and PowerShell. Follow the [development guide](PoEOverlay/settings-tauri/README.md) to build, run, and test.
+- **PRs.** Branch from `main`, run the affected checks, and open the PR against `main` using the [PR checklist](.github/pull_request_template.md). Use a Conventional Commit title for a squash merge. List the checks you ran and report anything that requires Windows. Wait for **CI / Windows checks** before merging.
+
 ## Every commit
 
 1. Review the staged diff and run the relevant checks.
