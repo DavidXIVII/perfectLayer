@@ -5,7 +5,7 @@
 
 CompanionIO is a Windows overlay for Path of Exile 2. It helps you compare rewards, price items in your stash, and reuse searches while you play.
 
-[Website and interactive demos](https://davidxivii.github.io/perfectLayer/) · [Download Stable](https://github.com/DavidXIVII/perfectLayer/releases/latest) · [Changelog](CHANGELOG.md)
+[Website and interactive demos](https://davidxivii.github.io/perfectLayer/) · [Download Stable](https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO-Setup.exe) · [Changelog](CHANGELOG.md)
 
 ## Features
 
