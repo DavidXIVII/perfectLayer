@@ -1,6 +1,6 @@
 # Develop and test CompanionIO
 
-Run these commands from the repository root on Windows with stable Rust, Node.js, and PowerShell.
+Run these commands from the repository root. The Windows build uses stable Rust with MSVC, Visual Studio C++ Build Tools, WebView2, Node.js 24, and PowerShell.
 
 ## Build and preview
 
@@ -14,19 +14,21 @@ The Vite index links to Settings and the overlay demos. Vite reads the local pri
 
 ## Run the desktop app
 
-Run `powershell -NoProfile -File scripts/run-windows.ps1` to build and restart CompanionIO. See the [shortcuts](../../README.md#use-companionio) and [Windows packaging steps](../../RELEASING.md#prepare-a-windows-package).
+Run `powershell -NoProfile -File scripts/run-windows.ps1` to build and restart CompanionIO. See the [tool guides and shortcuts](../../docs/tools.md) and [Windows packaging steps](../../RELEASING.md#prepare-a-windows-package).
 
 ## Verify changes
 
 ```powershell
 cargo test --manifest-path PoEOverlay/Cargo.toml --locked
 npm test --prefix PoEOverlay/settings-tauri
-node --test scripts/release.test.mjs
+npm run test:browser --prefix PoEOverlay/settings-tauri
 ```
 
-Build the EXE before running the frontend tests so they can read the local cache. For live changes, open the affected Settings page, try the in-game shortcut, and check focus and display scaling.
+The Vite preview can use a built Windows EXE to load live cache data. For live changes, open the affected Settings page, try the in-game shortcut, and check focus and display scaling.
 
 For Ritual matching changes, run the [offline replay tests](../tools/README.md) and use a labeled capture for new recognition regressions.
+
+For release tooling changes, run `node --test scripts/release.test.mjs` and `node scripts/build-pages.mjs`.
 
 ## Code map
 

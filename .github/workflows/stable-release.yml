@@ -1,4 +1,4 @@
-name: Cut Stable release
+name: Publish Stable release
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   prepare:
-    name: Prepare the selected Stable snapshot
+    name: Prepare versioned release commit
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -25,6 +25,7 @@ jobs:
       contents: write
     outputs:
       release_sha: ${{ steps.snapshot.outputs.sha }}
+      release_version: ${{ steps.snapshot.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +33,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Test release automation
+        run: node --test scripts/release.test.mjs
       - name: Verify source and calculate version
         id: snapshot
         env:
@@ -40,13 +43,14 @@ jobs:
         run: bash scripts/prepare-stable.sh
 
   publish:
-    name: Build and publish the Stable snapshot
+    name: Verify and publish release
     needs: prepare
     if: needs.prepare.outputs.release_sha != ''
     permissions:
       contents: write
       pages: write
       id-token: write
-    uses: ./.github/workflows/delivery.yml
+    uses: ./.github/workflows/stable-packages.yml
     with:
       release_sha: ${{ needs.prepare.outputs.release_sha }}
+      release_version: ${{ needs.prepare.outputs.release_version }}

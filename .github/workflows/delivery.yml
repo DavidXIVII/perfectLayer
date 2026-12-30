@@ -1,141 +1,25 @@
-name: CD
+name: Verify main commit
 
 on:
   push:
     branches: [main]
-  workflow_call:
-    inputs:
-      release_sha:
-        type: string
-        required: true
 
 permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
-    with:
-      source_sha: ${{ inputs.release_sha || github.sha }}
-
-  pages:
-    name: Publish GitHub Pages
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.release_sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - run: node scripts/build-pages.mjs
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: PoEOverlay/target/pages
-      - id: deploy
-        uses: actions/deploy-pages@v4
-
-  package:
-    name: Build and test Windows packages
-    if: inputs.release_sha != ''
+  windows:
+    name: Compile Windows application
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
       - run: rustup default stable-x86_64-pc-windows-msvc
-      - name: Restore Cargo dependencies and release build cache
+      - name: Restore Cargo dependencies and build cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: PoEOverlay -> target/delivery
-          shared-key: windows-packages
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Find npm cache directory
-        id: npm-cache
-        shell: pwsh
-        run: |
-          $cache = npm config get cache
-          if ($LASTEXITCODE -ne 0 -or !$cache) { throw 'Could not locate the npm cache.' }
-          "path=$cache" >> $env:GITHUB_OUTPUT
-      - name: Cache npm installer tooling
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.npm-cache.outputs.path }}
-          key: npm-installer-${{ runner.os }}-${{ hashFiles('scripts/build-installer.ps1') }}
-      - name: Build portable EXE and installer
-        shell: pwsh
-        run: |
-          ./scripts/build-installer.ps1 -UpgradeFixture
-          ./scripts/build-installer.ps1
-      - name: Test install, running-app upgrade, and uninstall
-        shell: pwsh
-        run: ./scripts/test-windows-install.ps1 -SkipSettingsWebView -PreviousInstaller PoEOverlay/target/upgrade-fixture/CompanionIO-Setup.exe
-      - name: Find previous Stable installer
-        id: previous_stable
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $scriptPath = Join-Path $env:RUNNER_TEMP 'find-previous-stable.ps1'
-          git show "${env:GITHUB_SHA}:scripts/find-previous-stable.ps1" | Set-Content -LiteralPath $scriptPath
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $scriptPath
-      - name: Test upgrade from previous Stable release
-        if: ${{ success() && steps.previous_stable.outputs.installer != '' }}
-        shell: pwsh
-        env:
-          PREVIOUS_INSTALLER: ${{ steps.previous_stable.outputs.installer }}
-        run: ./scripts/test-windows-install.ps1 -SkipSettingsWebView -PreviousInstaller $env:PREVIOUS_INSTALLER
-      - name: Upload Windows packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: companionio-windows-release
-          path: |
-            PoEOverlay/target/dist/CompanionIO-Setup.exe
-            PoEOverlay/target/dist/CompanionIO.exe
-          if-no-files-found: error
-
-  release:
-    name: Publish Windows release from main
-    if: inputs.release_sha != ''
-    needs: [ci, package]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: windows-release-${{ needs.ci.outputs.release_version }}
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.release_sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: companionio-windows-release
-      - name: Publish release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ needs.ci.outputs.release_version }}
-          RELEASE_SHA: ${{ inputs.release_sha }}
-        shell: bash
-        run: git show "$GITHUB_SHA:scripts/publish-stable.sh" | bash
+          workspaces: PoEOverlay
+          shared-key: windows-checks
+      - run: cargo build --manifest-path PoEOverlay/Cargo.toml --locked

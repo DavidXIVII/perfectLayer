@@ -7,13 +7,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $setup = (Resolve-Path -LiteralPath $Installer).Path
+$candidateBinary = Join-Path (Split-Path -Parent $setup) 'CompanionIO.exe'
+$candidateHash = $null
+if ($PreviousInstaller -or (Test-Path -LiteralPath $candidateBinary -PathType Leaf)) {
+    $candidateHash = (Get-FileHash -LiteralPath $candidateBinary).Hash
+}
 if (($ProbeRunningApp -or $PreviousInstaller) -and (Get-Process -Name 'poe-overlay' -ErrorAction SilentlyContinue)) {
     throw 'Close existing CompanionIO processes before running the running-app test.'
 }
 if ($PreviousInstaller) {
     $previousSetup = (Resolve-Path -LiteralPath $PreviousInstaller).Path
-    $candidateBinary = Join-Path (Split-Path -Parent $setup) 'CompanionIO.exe'
-    $candidateHash = (Get-FileHash -LiteralPath $candidateBinary).Hash
     $ProbeRunningApp = $true
 }
 $registryRoots = @(
@@ -100,9 +103,7 @@ try {
         if ($setupExitCode -ne 0) { throw "$attempt failed ($setupExitCode)" }
         if ($attempt -like 'running-app *') {
             if (!$runningApp.HasExited) { throw "$attempt left the original process running." }
-            $expectedHash = $before
             if ($PreviousInstaller) {
-                $expectedHash = $candidateHash
                 $afterVersion = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion
                 if ($afterVersion -eq $beforeVersion) { throw "Upgrade left the installed version at $beforeVersion." }
                 Write-Output "Installed version changed from $beforeVersion to $afterVersion."
@@ -120,12 +121,15 @@ try {
                     }
                 }
             }
-            if ((Get-FileHash -LiteralPath $exe).Hash -ne $expectedHash) {
+            if (!$candidateHash -and (Get-FileHash -LiteralPath $exe).Hash -ne $before) {
                 throw "$attempt installed an unexpected executable."
             }
         }
         Assert-Preferences
         if ($PreviousInstaller -and $attempt -eq 'install') { continue }
+        if ($candidateHash -and (Get-FileHash -LiteralPath $exe).Hash -ne $candidateHash) {
+            throw "$attempt installed an unexpected executable."
+        }
         $app = Start-Process -FilePath $exe -ArgumentList '--check-runtime' -WindowStyle Hidden -Wait -PassThru
         if ($app.ExitCode -ne 0) { throw "CompanionIO could not load its runtime after $attempt." }
         if ($attempt -like 'running-app *' -and !$SkipSettingsWebView) {
