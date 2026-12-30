@@ -128,20 +128,17 @@ narrate.addEventListener("click", async () => {
 window.addEventListener("pagehide", stopNarration);
 
 
-async function showInstaller() {
-  const download = document.querySelector(".download");
+async function showReleaseVersion() {
   const version = document.querySelector("#installer-version");
+  if (!version.hidden) return;
   const response = await fetch("https://api.github.com/repos/DavidXIVII/perfectLayer/releases/latest");
   if (!response.ok) return;
   const release = await response.json();
-  const installer = release.assets.find(asset => asset.name === "CompanionIO-Setup.exe");
-  if (!installer || !release.tag_name) return;
-  download.href = installer.browser_download_url;
-  download.firstElementChild.textContent = "Download for Windows";
+  if (!release.tag_name) return;
   version.textContent = release.tag_name;
   version.hidden = false;
 }
 
-showInstaller().catch(() => {
-  // Keep the releases link available when version lookup is offline.
+showReleaseVersion().catch(() => {
+  // The download links work without a version lookup.
 });

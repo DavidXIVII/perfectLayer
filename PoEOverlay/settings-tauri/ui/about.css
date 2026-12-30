@@ -1,5 +1,5 @@
 [data-view="about"] #subtitle { margin: 4px 0 0; color: #cbb79f; }
-.about-versions { max-width: 380px; margin: 0; border-top: 1px solid #7e674b; }
+.about-versions { max-width: 65ch; margin: 0; border-top: 1px solid #7e674b; }
 .about-versions > div {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -21,6 +21,31 @@
 .about-versions dt { margin-bottom: 4px; color: #cbb79f; font: .82rem/1.2 var(--item-serif); }
 .about-versions dd { margin: 0; color: #f2e4d4; font: 1rem/1.25 var(--item-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .about-versions a { display: block; width: fit-content; margin-top: 5px; color: #f3d2a0; font-size: 13px; line-height: 1.4; text-underline-offset: 3px; }
+.about-version-line, .about-update-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.about-version-line { justify-content: space-between; }
+.about-version-line span { font-size: 1.3rem; }
+.about-build dd { padding-inline-end: 12px; }
+.about-build button { min-height: 34px; font: 600 .82rem/1.3 "Segoe UI", sans-serif; }
+#stable-update-status { margin-block-start: 12px; color: #f2e4d4; font-weight: 650; }
+#stable-update-status:empty { margin: 0; }
+#stable-update-downloads { margin-block-start: 10px; }
+#stable-update-help { margin-block-start: 8px; color: #cbb79f; font: .82rem/1.5 "Segoe UI", sans-serif; }
+#update-dialog {
+  width: min(28rem, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid #7e674b;
+  border-radius: 6px;
+  background: #201d1b;
+  color: #f2e4d4;
+}
+#update-dialog::backdrop { background: #000a; }
+#update-dialog .about-update-actions { margin-block-start: 16px; }
+.about-build button:disabled { opacity: .62; cursor: default; }
 .about-credits {
   max-width: 65ch;
   margin-top: 24px;

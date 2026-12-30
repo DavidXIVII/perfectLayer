@@ -28,6 +28,7 @@ mod ritual_altar;
 mod ritual_input;
 mod ritual_session;
 mod reward_artwork;
+mod release_update;
 mod ritual_market;
 mod ritual_tab;
 mod runeshape;
@@ -368,6 +369,8 @@ fn run() -> io::Result<()> {
             "Unknown command. Start CompanionIO without command-line arguments.",
         ));
     }
+    let profile = if overlay_log_path::is_portable() { "portable" } else { "installed" };
+    println!("CompanionIO started with the {profile} profile.");
     if !game_window::enable_per_monitor_dpi() {
         return Err(io::Error::other(
             "Could not enable per-monitor DPI awareness",

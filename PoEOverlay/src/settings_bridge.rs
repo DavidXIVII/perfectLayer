@@ -142,10 +142,7 @@ struct Shelf {
 }
 impl Shelf {
     fn new() -> io::Result<Self> {
-        let root = std::env::var_os("LOCALAPPDATA")
-            .map(PathBuf::from)
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Local AppData is unavailable"))?
-            .join("PoEOverlay");
+        let root = crate::overlay_log_path::regex_directory()?;
         Ok(Self::in_directory(&root))
     }
 
@@ -468,7 +465,7 @@ fn position(data: &Value) -> io::Result<[i64; 2]> {
         .ok_or_else(|| invalid("Enter a valid window position."))
 }
 
-fn copy(query: &str) -> io::Result<()> {
+pub(crate) fn copy(query: &str) -> io::Result<()> {
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::{
         Foundation::GlobalFree,

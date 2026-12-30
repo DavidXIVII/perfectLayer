@@ -17,7 +17,7 @@ CompanionIO is a Windows overlay for Path of Exile 2. It helps you compare rewar
 
 ## Getting started
 
-Run **CompanionIO-Setup.exe** on Windows x64. Setup can install WebView2 if needed. The portable EXE requires WebView2 to be installed already. Live price estimates require an internet connection, a supported game panel, and a **2560 × 1440 game client area**.
+Run **CompanionIO-Setup.exe** on Windows x64. Setup can install WebView2 if needed. The portable EXE requires WebView2 to be installed already. Live price estimates require an internet connection and a supported game panel.
 
 Start CompanionIO, open Settings from the tray icon, and choose your Path of Exile 2 league. See the [tool guides](docs/tools.md) for shortcuts and feature requirements, or [troubleshooting](docs/troubleshooting.md) if a scan fails.
 
