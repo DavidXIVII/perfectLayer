@@ -120,6 +120,13 @@ function prepareStable(tag, source) {
 }
 
 function run(args) {
+  if (args.length === 2 && args[0] === "--sync-stable-version") {
+    const version = args[1];
+    if (!stableVersion.test(version)) throw new Error("Expected a published Stable version.");
+    const { files, current } = readManifests();
+    if (current.localeCompare(version, "en", { numeric: true }) < 0) writeVersion(files, version);
+    return;
+  }
   if (args.length === 3 && args[0] === "--prepare-stable") {
     prepareStable(args[1], args[2]);
     return;
