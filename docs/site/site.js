@@ -129,14 +129,16 @@ window.addEventListener("pagehide", stopNarration);
 
 
 async function showReleaseVersion() {
-  const version = document.querySelector("#installer-version");
-  if (!version.hidden) return;
+  const versions = document.querySelectorAll(".download-version[hidden]");
+  if (!versions.length) return;
   const response = await fetch("https://api.github.com/repos/DavidXIVII/perfectLayer/releases/latest");
   if (!response.ok) return;
   const release = await response.json();
   if (!release.tag_name) return;
-  version.textContent = release.tag_name;
-  version.hidden = false;
+  for (const version of versions) {
+    version.textContent = release.tag_name;
+    version.hidden = false;
+  }
 }
 
 showReleaseVersion().catch(() => {

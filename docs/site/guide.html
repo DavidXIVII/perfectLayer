@@ -7,27 +7,26 @@
   <title>Setup and examples | CompanionIO · Path of Exile 2 overlay</title>
   <link rel="stylesheet" href="./site.css">
 
-  <link rel=icon href=./examples/art/divine-orb.png>
+  <link rel="icon" href="./icon.ico">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="site-nav shell" aria-label="Site">
     <a class="brand" href="./index.html"><img src="./examples/art/ritual-rune.webp" alt="">CompanionIO</a>
-    <a href="./guide.html">Setup</a>
+    <a href="./guide.html" aria-current="page">Setup</a>
     <a href="./guide.html#all-examples">Examples</a>
     <a href="./changelog.html">Changelog</a>
-    <a href="https://github.com/DavidXIVII/perfectLayer">GitHub</a>
   </nav>
   <main id="main" class="guide">
     <section class="setup" aria-labelledby="setup-title">
       <div class="shell">
         <h1 id="setup-title">Windows setup</h1>
         <ol class="steps">
-          <li><h3>Install</h3><p>Run <code>CompanionIO-Setup.exe</code>. Setup prompts to install Microsoft Edge WebView2 if needed.</p></li>
-          <li><h3>Choose your league</h3><p>Launch CompanionIO from Start. Click its tray icon and select your league in Overview. Wait for prices to show as current.</p></li>
-          <li><h3>Scan a game panel</h3><p>Set the Path of Exile 2 game area to 2560 × 1440, measured inside the window frame. Open a supported panel and press <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p></li>
+          <li><h2>Install or run</h2><p>Run <code>CompanionIO-Setup.exe</code> and launch CompanionIO from Start, or run <code>CompanionIO.exe</code> directly. The installer can set up WebView2 if needed. The portable EXE requires WebView2 to be installed already.</p></li>
+          <li><h2>Choose your league</h2><p>Click the tray icon and select your league in Overview. Wait for prices to show as current.</p></li>
+          <li><h2>Scan a game panel</h2><p>Set the game area to 2560 × 1440, measured inside the window frame. Open a supported panel and press <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p></li>
         </ol>
-        <p>In CompanionIO, open About from the version button and choose <strong>Download latest version</strong>. For installed copies, choose <strong>Install and restart</strong> when the download is ready. For portable copies, close CompanionIO, then run the new EXE. The portable build requires WebView2.</p>
+        <p>To update, open About from the version button and choose <strong>Download latest version</strong>. Choose <strong>Install and restart</strong> for an installed copy. For a portable copy, close CompanionIO and run the new EXE.</p>
         <section>
           <h2>Shortcuts</h2>
           <dl>
@@ -40,7 +39,7 @@
     </section>
     <div class="shell page-content">
       <section class="more-examples" id="all-examples">
-        <h2>All examples</h2>
+        <h2>Interactive examples</h2>
         <dl>
           <div id="ritual-rewards"><dt><a href="./examples/ritual.html?sample">Ritual rewards</a></dt><dd>Select an Omen to find its Favours slots. Try a reroll or adjust the reward thresholds.</dd></div>
           <div id="stash-prices"><dt><a href="./examples/live-overlay.html?example=stash">Stash prices</a></dt><dd>See price labels and the per-item breakdown. <a href="./examples/index.html?page=stash&amp;sample">Adjust the minimum and hover settings</a>.</dd></div>
@@ -49,10 +48,6 @@
           <div id="quick-regex"><dt><a href="./examples/quick-regex.html?picker">Quick Regex</a></dt><dd>Open a named set and copy a search for manual paste. <a href="./examples/quick-regex.html">Try a search row</a> or <a href="./examples/index.html?page=windows&amp;sample">edit the sets</a>.</dd></div>
           <div id="regex-builder"><dt>Regex Builder</dt><dd>Build searches for <a href="./examples/index.html?page=waystones&amp;sample">Waystones</a>, <a href="./examples/index.html?page=builder&amp;sample">Tablets</a>, <a href="./examples/index.html?page=relics&amp;sample">Relics</a>, <a href="./examples/index.html?page=vendor&amp;sample">Vendor items</a>, or <a href="./examples/index.html?page=crafting&amp;sample">Crafting bases</a>.</dd></div>
           <div><dt><a href="./examples/index.html?page=library&amp;sample">Regex Index</a></dt><dd>Store a search under a name and reuse it in your overlays.</dd></div>
-          <div><dt><a href="./examples/index.html?sample">Overview</a></dt><dd>Change league and display currency, and check the age of the price cache.</dd></div>
-          <div><dt><a href="./examples/index.html?page=shortcuts&amp;sample">Shortcuts</a></dt><dd>See the default bindings. Change them in the Windows app.</dd></div>
-          <div><dt><a href="./examples/index.html?page=debug&amp;sample">Debug</a></dt><dd>See where CompanionIO shows diagnostic output.</dd></div>
-          <div><dt><a href="./examples/live-overlay.html?example=startup">Startup notice</a></dt><dd>See the confirmation shown when the overlay detects a game window.</dd></div>
         </dl>
       </section>
 
@@ -65,7 +60,6 @@
       </div>
     </section>
     </div>
-    <footer class="shell"><a href="https://github.com/DavidXIVII/perfectLayer">Source code</a><p>Unofficial fan project. Path of Exile 2 artwork and item content belong to Grinding Gear Games.</p></footer>
   </main>
 </body>
 </html>

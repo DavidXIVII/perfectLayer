@@ -7,7 +7,7 @@
   <title>CompanionIO · Path of Exile 2 overlay</title>
   <link rel="stylesheet" href="./site.css">
   <script src="./site.js" defer></script>
-  <link rel=icon href=./examples/art/divine-orb.png>
+  <link rel="icon" href="./icon.ico">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,7 +16,6 @@
     <a href="./guide.html">Setup</a>
     <a href="./guide.html#all-examples">Examples</a>
     <a href="./changelog.html">Changelog</a>
-    <a href="https://github.com/DavidXIVII/perfectLayer">GitHub</a>
   </nav>
   <main id="main" tabindex="-1">
     <header class="hero">
@@ -25,11 +24,13 @@
         <p>Loot prices and saved searches for <span>Path of Exile 2.</span></p>
         <div class="actions">
           <a class="download" href="https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO-Setup.exe">
-            <span>Windows installer</span>
-            <span id="installer-version" hidden></span>
-            <span class="download-icon" aria-hidden="true"></span>
+            <span>Installer <span class="download-version" hidden></span></span>
+            <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
           </a>
-          <a href="https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO.exe">Portable EXE</a>
+          <a class="download" href="https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO.exe">
+            <span>Portable <span class="download-version" hidden></span></span>
+            <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+          </a>
         </div>
       </div>
     </header>
@@ -44,7 +45,7 @@
       <p id="demo-guide" aria-live="polite"></p>
       <div class="showcase">
         <div id="stack" hidden>
-          <h3>Stash prices</h3>
+          <h2>Stash prices</h2>
           <p>Choose a stack of Divine Orbs</p>
           <div class="stacks">
             <button type="button" aria-pressed="true" value="2">2</button>
@@ -65,8 +66,13 @@
     </section>
     <footer class="shell">
       <a href="./guide.html#support">Report a bug</a>
-      <a href="./guide.html#all-examples">All examples</a>
-      <p>Unofficial fan project. Path of Exile 2 artwork and items belong to Grinding Gear Games.</p>
+      <a href="https://github.com/DavidXIVII/perfectLayer">GitHub</a>
+      <details id="credits">
+        <summary>Credits</summary>
+        <p>CompanionIO is an unofficial fan project. Path of Exile 2 artwork and items belong to Grinding Gear Games.</p>
+        <p>Data and references from <a href="https://poe.ninja/">poe.ninja</a>, <a href="https://poe2db.tw/">PoE2DB</a>, <a href="https://poe.re/">poe.re</a>, and the <a href="https://www.poe2wiki.net/">PoE2 Wiki</a>.</p>
+        <p>Alegreya by Juan Pablo del Peral. See the <a href="./examples/art/alegreya-OFL.txt">font license</a>.</p>
+      </details>
     </footer>
   </main>
 </body>

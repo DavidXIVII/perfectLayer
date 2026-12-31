@@ -223,6 +223,9 @@ function createRewardIcon(item, priority = "auto") {
   icon.alt = "";
   icon.draggable = false;
   icon.fetchPriority = priority;
+  icon.addEventListener("error", () => {
+    icon.src = "./art/ritual-rewards-emblem.png";
+  }, { once: true });
   icon.src = item.icon.startsWith("https://") ? item.icon : `./art/${item.icon}`;
   return icon;
 }
@@ -304,7 +307,7 @@ function updatePrices() {
     const detail = quantity > 1 && value !== "—" ? `${formatRitualPrice(price)} each` : "";
     addRitualReward(prices, {
       id, name: itemName, marked, highlighted: automaticHighlights && highlighted,
-      icon: reward.slot.querySelector("img").cloneNode(), value: value === "—" ? "No live quote" : value,
+      icon: createRewardIcon(item), value: value === "—" ? "No live quote" : value,
       detail,
     }, (row, name) => {
       dismiss();

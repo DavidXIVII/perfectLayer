@@ -5,6 +5,7 @@ import { currentBuildVersion } from "./release.mjs";
 const output = resolve(process.argv[2] ?? "PoEOverlay/target/pages");
 await mkdir(output, { recursive: true });
 await cp(new URL("../docs/site/", import.meta.url), output, { recursive: true });
+await cp(new URL("../PoEOverlay/icons/icon.ico", import.meta.url), resolve(output, "icon.ico"));
 await cp(new URL("../PoEOverlay/settings-tauri/ui/", import.meta.url), resolve(output, "examples"), { recursive: true });
 await writeFile(resolve(output, "examples/build-version.json"), JSON.stringify({ version: currentBuildVersion() }));
 
@@ -36,9 +37,9 @@ if (previewVersion && !process.env.CI) {
   if (!/^[0-9]+[.][0-9]+[.][0-9]+(?:-dev[+]g[a-f0-9]+)?$/.test(previewVersion)) {
     throw new Error("Invalid preview installer version");
   }
-  index = index.replace(
-    '<span id="installer-version" hidden></span>',
-    `<span id="installer-version">Local v${previewVersion}</span>`
+  index = index.replaceAll(
+    '<span class="download-version" hidden></span>',
+    `<span class="download-version">v${previewVersion}</span>`
   );
   await writeFile(indexPath, index);
 }
