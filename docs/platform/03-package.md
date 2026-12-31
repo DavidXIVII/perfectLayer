@@ -2,9 +2,7 @@
 
 [Platform plan](README.md) · Next [Desktop guidance](04-guidance.md)
 
-## Proposed local contract
-
-Begin with a bundled, trusted package. This illustrative manifest defines the first loader test. Verify executable names against supported game installations and preserve existing variants during migration.
+Start with a bundled, trusted package. Verify executable names before migration and preserve existing variants. This is the first loader test manifest.
 
 ```json
 {
@@ -19,13 +17,9 @@ Begin with a bundled, trusted package. This illustrative manifest defines the fi
 
 The host validates schema version, unique package ID, target syntax, known permissions and an entry contained inside the package. Reject invalid packages individually and surface an actionable error in Settings.
 
-## Migrate one workflow
+Keep the picker and regex logic in the package. The host supplies a session, the existing shortcut, placement, and clipboard access. Keep the selection available after a failed copy and use the current storage so saved searches still work in Settings and after rollback.
 
-1. Register the bundled package in Settings with enable and disable controls. Preserve the current default for existing users.
-2. On activation, supply a scoped session and the existing shortcut binding. Transfer registration once so one keystroke opens one panel.
-3. Keep regex construction, picker content and search selection in the package. Request placement and clipboard writes through the host. Show a failed copy and retain the selected search for retry.
-4. Map existing searches and preferences through the current storage implementation. Preserve sharing with Settings. Test with a populated profile and verify rollback can still read it.
-5. On suspension hide the surface and cancel pending work. On disable release shortcuts, listeners and windows. On re-enable restore preferences without duplicating handlers.
+Expose enable and disable in Settings with the current default. Hide and cancel work on suspension. Release windows, shortcuts, and listeners on disable. Restore preferences on re-enable and verify one shortcut opens one picker.
 
 ## Exit
 

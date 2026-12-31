@@ -37,3 +37,5 @@ Use serif type for the CompanionIO wordmark and roomier panel titles. Use Segoe 
 ## Review
 
 Capture the login screen and live play at normal and high DPI. Check focus switching, click-through, animation settings, long reward names, scanning, missing prices, and copy feedback. Test Ritual selection with single, grouped, multi-cell, and deferred rewards, then reroll and check that selection clears.
+
+When adding a client size beyond 2560 × 1440, capture unscaled Ritual, stash, and Runeshaping panels with known items. Record client size, display mode, and Windows scaling. Include an empty panel and a non-reward screen to catch false matches. Verify marker placement and clicks after moving or refocusing the game window.

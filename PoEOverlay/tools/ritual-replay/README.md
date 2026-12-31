@@ -2,26 +2,11 @@
 
 Replay checks recognized names, footprints, and quantities against a saved capture. Use it to reproduce recognition issues before testing the live overlay.
 
-Cargo tests reconstruct Ritual slots from 554 signatures in `ritual-icon-catalog.tsv`, covering all 510 cached uniques, 36 Omens, and eight regular tablets from one Conquerors of Wraeclast snapshot. Every icon must resolve to its exact identity and footprint against the full fixture catalog. The suite also checks repeated Exaltation Omens, tooltip-verified artwork, and shared icons that must remain unresolved. The fixture runs offline in Cargo. Its prices are placeholders.
-
-## Build the replay utility
-
-Use Windows with a current stable Rust toolchain and the Windows linker. From the repository root:
-
-```powershell
-Set-Location PoEOverlay
-.\tools\ritual-replay\build.ps1
-```
-
-`build.ps1` compiles the command-line runner and prints the path to `PoEOverlay\target\ritual-replay.exe`. The utility has no Cargo dependencies. `replay.ps1` invokes the same builder automatically, converts the screenshot to BGRA, and runs the executable. Rerun the wrapper after editing the scanner to test the new code.
-
-This directory holds the two entry points, the Rust runner, and the bundled artwork catalog. The runner shares recognition code with the app. Run `cargo test --locked` from `PoEOverlay` for automated recognition coverage.
-
 ## Replay a user report
 
 Ask for the original full screenshot with Favours open, ideally an unobscured 2560 × 1440 PNG. Ask for the missed item names, their slots, and the league if available. The image alone is enough to start.
 
-Run from `PoEOverlay` on Windows with Rust installed:
+Run from `PoEOverlay` on Windows with stable Rust and the Windows linker. The wrapper builds the replay utility automatically.
 
 ```powershell
 .\tools\ritual-replay\replay.ps1 -Frame 'screens\capture.png'
@@ -40,25 +25,9 @@ Expectations are optional. Use a TSV matching the capture with one row per item 
 
 ## Read the results
 
-This excerpt comes from a focused replay of a fixture image:
-
-```text
-Baseline
-Add (0, 0) to reported positions to locate them in the replay frame.
-Catalog: bundled recognition fixture
-Focus 407,355,70,70: 1 occupied cells
-  (407, 355, 70, 70) RGB masked=false, center=false: Kalandra's Touch 0.997, gap 0.293
-Defer: false
-Kalandra's Touch (407, 355, 70, 70) count=Some(1) similarity=0.997
-Excluded as deferred: []
-Uncertain: []
-```
-
-- Check `Catalog` first so you know which artwork the scan used. `Baseline` is the production matcher. `-Mode both` also runs the experimental challenger.
-- Bounds are `x,y,width,height` in canonical frame pixels. Add the printed offset to x and y to locate the slot in the replay frame. For example, a crop offset of `(-390, -175)` puts canonical `(407, 355)` at crop pixel `(17, 180)`. With `-CropOrigin`, the replay frame includes the padding.
-- Skim the final list for accepted matches, `tentative` suggestions, `Excluded as deferred` footprints, and `Uncertain` outlines. `Defer: true` describes the board mode. `count=None` means the scan did not determine a quantity.
-- Replay prints artwork evidence for uncertain regions. For a wrong or missing match, rerun with `-Focus` at the intended footprint. The first cell begins at `(407, 355)` and the grid pitch is about 70 pixels. The focused trace shows how many cells looked occupied, which candidate led each matching pass, and its lead over the closest different identity. The example's RGB score is `0.997` and its lead is `0.293`. These scores are similarities. The acceptance rules vary with the matching pass.
-- A candidate in the trace is provisional. Masked, aligned, RGB, chroma, and luminance passes can nominate different items, and the scan can retry alignment. Use the final match list to see what the scan accepted.
+- Check `Catalog` first. `Baseline` is the production matcher. `-Mode both` also runs the challenger.
+- Add the printed offset to reported x and y to locate a slot in the replay image. Pass canonical `x,y,width,height` to `-Focus` to see occupied cells, candidate scores, and the gap to the next identity. The first cell is at `(407, 355)` with about 70 pixels between cells.
+- Use the final list for accepted, tentative, deferred, and unresolved results. Focus candidates are provisional. `Defer: true` describes the board mode. `count=None` means the quantity is unknown.
 
 ## Turn a finding into a fix
 
@@ -69,8 +38,6 @@ Uncertain: []
 | Right footprint, wrong candidate, low similarity, or small gap | Verify the item's name with a tooltip and check its identity, dimensions, and signature in the league catalog. For missing or stale reference data, trace generation in [the artwork cache writer](../../src/reward_artwork.rs). For a valid reference with a repeatable mismatch, inspect `identify` or `reference_matches` in [the scanner](../../src/ritual_altar.rs). Keep a close lookalike in the regression test before changing acceptance rules. |
 | Incorrect defer exclusion or quantity | Check the badge and count regions in the capture. Inspect `grey_defer_badge` and `reward_count` in [the scanner](../../src/ritual_altar.rs) and the digit reader in [stack_count.rs](../../src/stack_count.rs). |
 | Correct recognition but the overlay is missing the item or shows the wrong price | Check live league selection, price cutoffs, and rendering in the [Ritual troubleshooting guide](../../docs/ritual-handoff.md). |
-
-A stable icon can produce different sampled pixels when its placement shifts by one pixel or the game draws a tooltip, stack digits, socket marker, or Defer shading over it. The same pixels can also produce a different result with a missing reference or a near-identical candidate in a different catalog.
 
 1. Record the replay command, capture, catalog source, and suspect footprint. When the identity is verified, add an expectation for that footprint. For example, this partial TSV checks the name and ignores the quantity:
 
@@ -95,4 +62,4 @@ $catalog = "$env:LOCALAPPDATA\CompanionIO\Cache\Prices\poe-overlay.altar-referen
 git diff --no-index -- tools/ritual-replay/ritual-icon-catalog.tsv target/ritual-icon-catalog.candidate.tsv
 ```
 
-The command writes a candidate under `target`. Review additions, removals, and identity or footprint changes before replacing the checked-in TSV. Update the expected totals in [the recognition test](../../src/ritual_altar.rs) and the snapshot description above if coverage changed. Run `cargo test --locked`, then commit the reviewed fixture and any regression cases together. PR CI always uses the checked-in snapshot.
+The command writes a candidate under `target`. Review additions, removals, and identity or footprint changes before replacing the checked-in TSV. Update the expected totals in [the recognition test](../../src/ritual_altar.rs) if coverage changed. Run `cargo test --locked`, then commit the reviewed fixture and any regression cases together. PR CI uses the checked-in snapshot.
