@@ -1,4 +1,4 @@
-name: Verify and publish Stable packages
+name: Stable release packages (automatic)
 
 on:
   workflow_call:

@@ -10,7 +10,7 @@ Start CompanionIO and open Settings from its tray icon, or press **Ctrl+Shift+Sp
 2. Select a reward in the report to locate its slots in the game grid.
 3. To scan a unique reward, hover until its tooltip opens and press **Ctrl+Shift+Z**. Press **Ctrl+Z** again after a reroll to refresh the report.
 
-The report sorts matching rewards by estimated value. Rewards can be absent when they fall below your Settings threshold, recognition misses them, or the price feed has no matching quote.
+If a reward or price is missing, see [troubleshooting](troubleshooting.md).
 
 ## Stash prices
 
@@ -25,7 +25,7 @@ Supported tabs and sections include Currency, Ritual, Fragments, Essences, Delir
 2. Compare the estimates shown beside recognized rewards. Open a trade search when the overlay offers one.
 3. Choose a different highlight style under **Settings → Runeshaping** if needed.
 
-Recognition requires Windows English OCR support. If the overlay reports that it is missing, install English language support in Windows and retry. Some rewards have a trade search or an estimate depending on what the scan and price feed can match.
+Recognition requires Windows English OCR support.
 
 ## Quick Regex
 
@@ -33,7 +33,7 @@ Recognition requires Windows English OCR support. If the overlay reports that it
 2. With the game focused, press **Ctrl+Shift+R** and choose a set.
 3. Click a search to copy it, then paste it into the game's search field.
 
-Sets marked **Show by default** open alongside the picker. Searches are copied as saved for you to paste manually.
+Sets marked **Show by default** open alongside the picker.
 
 ## Regex Builder and Index
 

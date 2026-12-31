@@ -14,7 +14,7 @@ If a problem persists, open **Report a bug** from Settings → Debug or the [Git
 
 The locations below apply to an installed copy. Portable copies use their own `%LOCALAPPDATA%\CompanionIO-Portable` folder for prices, preferences, and logs. They keep saved searches in its `Regex` subfolder and use a separate WebView profile. Existing shared data stays with the installed profile. Both copies can still open the same Path of Exile 2 filter files when you select them.
 
-In **Settings → Debug**, select **Copy log folder** to find the log for the copy you are running. New entries show their level, UTC Unix time in milliseconds, and Windows process ID. Review the log before sharing excerpts.
+In **Settings → Debug**, select **Copy log folder** to find the log for the copy you are running.
 
 | Location | Contents |
 | --- | --- |
