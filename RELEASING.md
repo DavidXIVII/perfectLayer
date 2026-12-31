@@ -10,7 +10,7 @@ Ship general-availability releases through GitHub Actions.
 
 The workflow sets the version and writes the changelog. **Stable release packages (automatic)** verifies the packages, publishes the release, and deploys the download page. GitHub’s **Draft a new release** button bypasses those checks.
 
-After publication, the workflow opens a PR to sync the Cargo version on `main`. Approve its Windows CI run if GitHub prompts, then merge the PR once the checks pass.
+The workflow opens a PR if the Cargo version on `main` is behind the published Stable version. This also works when the run finds no release-worthy commits. Approve the PR’s Windows CI run if GitHub prompts, then merge it once the checks pass.
 
 ## Prepare a Windows package
 

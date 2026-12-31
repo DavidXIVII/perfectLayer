@@ -72,6 +72,8 @@ test("Stable prepares only the selected commit and uses its source for the next 
   git("add", ".");
   git("commit", "-m", "chore(release): v0.4.1", "-m", `Release-Source: ${source}`);
   git("tag", "v0.4.1");
+  assert.equal(release("--prepare-stable", "v0.4.1", source), "");
+  assert.equal(git("status", "--porcelain"), "");
   git("switch", "main");
   assert.equal(git("rev-parse", "HEAD"), main);
   assert.match(release("--build-version"), /^0\.5\.0-dev\+g/);
