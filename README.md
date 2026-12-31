@@ -30,5 +30,5 @@ Start CompanionIO, open Settings from the tray icon, and choose your Path of Exi
 | Review product behavior | [Product brief](PRODUCT.md) |
 | Check the visual direction | [Settings design](DESIGN.md) and [in-game design](PoEOverlay/DESIGN.md) |
 | Update supported game data | [Content refresh](PoEOverlay/docs/content-refresh.md) |
-| Investigate a recognition or search regression | [Ritual scanner diagnosis](PoEOverlay/docs/ritual-handoff.md), [replay and fixture maintenance](PoEOverlay/tools/README.md), and [Quick Regex verification](PoEOverlay/docs/quick-regex-search.md) |
+| Investigate a recognition or search regression | [Ritual scanner diagnosis](PoEOverlay/docs/ritual-handoff.md), [replay and fixture maintenance](PoEOverlay/tools/ritual-replay/README.md), and [Quick Regex verification](PoEOverlay/docs/quick-regex-search.md) |
 | Prepare a PR or ship a release | [PR checklist](.github/pull_request_template.md) and [release guide](RELEASING.md) |

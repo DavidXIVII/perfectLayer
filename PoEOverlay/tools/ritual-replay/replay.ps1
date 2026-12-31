@@ -1,20 +1,18 @@
 [CmdletBinding(DefaultParameterSetName = 'Replay')]
 param(
-    [Parameter(ParameterSetName = 'Replay')]
+    [Parameter(Mandatory, ParameterSetName = 'Replay')]
     [string]$Frame,
     [Parameter(ParameterSetName = 'Replay')]
     [string]$Expected = '-',
     [Parameter(ParameterSetName = 'Replay')]
     [Parameter(Mandatory, ParameterSetName = 'FixtureDraft')]
-    [string]$League = 'Forbidden Rites',
+    [string]$League = '-',
     [Parameter(ParameterSetName = 'Replay')]
     [string]$Focus = '-',
     [Parameter(ParameterSetName = 'Replay')]
     [ValidatePattern('^\d+,\d+$')][string]$CropOrigin,
     [Parameter(ParameterSetName = 'Replay')]
     [ValidateSet('baseline', 'challenger', 'both')][string]$Mode = 'baseline',
-    [Parameter(Mandatory, ParameterSetName = 'SelfTest')]
-    [switch]$SelfTest,
     [Parameter(Mandatory, ParameterSetName = 'FixtureDraft')]
     [string]$FixtureFrom
 )
@@ -37,36 +35,26 @@ if ($PSCmdlet.ParameterSetName -eq 'FixtureDraft') {
         $entry -join "`t"
     })
     if (!$rows.Count) { throw "No fixture rows found for $League." }
-    $target = (New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot '../target')).FullName
+    $target = (New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot '../../target')).FullName
     $draft = Join-Path $target 'ritual-icon-catalog.candidate.tsv'
     [IO.File]::WriteAllLines($draft, [string[]]$rows, [Text.UTF8Encoding]::new($false))
     $omens = @($rows | Where-Object { $_ -clike 'Omen of *' }).Count
     Write-Output "Wrote $($rows.Count) icons ($omens Omens) to $draft"
     exit 0
 }
-if (!$SelfTest) { $framePath = (Resolve-Path -LiteralPath $Frame).Path }
+$framePath = (Resolve-Path -LiteralPath $Frame).Path
 if ($Expected -ne '-') {
     $Expected = (Resolve-Path -LiteralPath $Expected).Path
 }
-Push-Location (Join-Path $PSScriptRoot '..')
+Push-Location (Join-Path $PSScriptRoot '../..')
 try {
-    New-Item -ItemType Directory -Path target -Force | Out-Null
-    $binary = 'target/ritual-replay.exe'
-    $compiler = Get-Command rustc -ErrorAction SilentlyContinue
-    $rustc = if ($compiler) { $compiler.Source } else { Join-Path $env:USERPROFILE ".cargo/bin/rustc.exe" }
-    if ($SelfTest) {
-        $binary = 'target/ritual-replay-tests.exe'
-        & $rustc -A dead_code --edition=2024 --test tools/ritual_replay.rs -o $binary
-        if ($LASTEXITCODE -ne 0) { throw 'Could not compile Ritual replay tests' }
-        & $binary
-        exit $LASTEXITCODE
-    }
-    & $rustc -A dead_code --edition=2024 tools/ritual_replay.rs -o $binary
-    if ($LASTEXITCODE -ne 0) { throw 'Could not compile Ritual replay' }
+    $binary = & (Join-Path $PSScriptRoot 'build.ps1')
 
     if ([IO.Path]::GetExtension($framePath) -eq '.raw' -and $CropOrigin) {
         throw 'CropOrigin requires an image file'
     }
+    $width = 2560
+    $height = 1440
     if ([IO.Path]::GetExtension($framePath) -ne '.raw') {
         Add-Type -AssemblyName System.Drawing
         $bitmap = [Drawing.Bitmap]::new($framePath)
@@ -85,16 +73,15 @@ try {
                     $source.Dispose()
                 }
             }
-            if ($bitmap.Width -ne 2560 -or $bitmap.Height -ne 1440) {
-                throw 'Replay requires a full 2560x1440 capture'
-            }
-            $rectangle = [Drawing.Rectangle]::new(0, 0, 2560, 1440)
+            $width = $bitmap.Width
+            $height = $bitmap.Height
+            $rectangle = [Drawing.Rectangle]::new(0, 0, $width, $height)
             $data = $bitmap.LockBits($rectangle, 'ReadOnly', 'Format32bppArgb')
             try {
-                $bytes = [byte[]]::new(2560 * 1440 * 4)
-                for ($row = 0; $row -lt 1440; $row++) {
+                $bytes = [byte[]]::new($width * $height * 4)
+                for ($row = 0; $row -lt $height; $row++) {
                     $source = [IntPtr]::Add($data.Scan0, $row * $data.Stride)
-                    [Runtime.InteropServices.Marshal]::Copy($source, $bytes, $row * 10240, 10240)
+                    [Runtime.InteropServices.Marshal]::Copy($source, $bytes, $row * $width * 4, $width * 4)
                 }
                 $tempFrame = Join-Path (Resolve-Path target).Path ("replay-$PID.raw")
                 [IO.File]::WriteAllBytes($tempFrame, $bytes)
@@ -103,7 +90,7 @@ try {
         } finally { $bitmap.Dispose() }
     }
 
-    $replayArgs = @($framePath, $League, $Expected, $Focus, $Mode)
+    $replayArgs = @($framePath, $League, $Expected, $Focus, $width, $height, $Mode)
     & $binary @replayArgs
     $result = $LASTEXITCODE
 } finally {

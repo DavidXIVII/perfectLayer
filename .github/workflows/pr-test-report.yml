@@ -34,9 +34,8 @@ jobs:
             });
             const steps = jobs.find(job => job.name === "Windows checks")?.steps ?? [];
             const checks = [
-              "Build Windows application", "Test overlay and native Settings code",
-              "Test Ritual reward recognition", "Test Settings and loot filter logic",
-              "Test Settings and loot filter in a browser"
+              "Build Windows application", "Run Cargo tests",
+              "Test Settings and loot filter logic", "Test Settings and loot filter in a browser"
             ];
             const statuses = { success: "Passed", failure: "Failed", skipped: "Skipped", cancelled: "Cancelled" };
             const rows = checks.map(name => {

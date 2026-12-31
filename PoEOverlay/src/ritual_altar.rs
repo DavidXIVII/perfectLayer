@@ -1,5 +1,6 @@
 use crate::overlay_marker::{AltarPanel, AltarRow};
 
+const REWARD_CUTOFF_COLOR: [u8; 3] = [217, 131, 132];
 const HEADER: [(i32, i32, [u8; 3]); 7] = [
     (680, 198, [192, 178, 137]),
     (700, 202, [202, 177, 99]),
@@ -192,7 +193,7 @@ fn scan_with_trace(
         [253, 105, 102]
         | [112, 184, 172]
         | [238, 198, 131]
-        | crate::overlay_marker::REWARD_CUTOFF_COLOR => [8, 8, 28],
+        | REWARD_CUTOFF_COLOR => [8, 8, 28],
         color => color,
     };
     if !favours_visible(pixel) {
@@ -1495,7 +1496,7 @@ fn identify(
 mod tests {
     use super::*;
 
-    const ICON_CATALOG: &str = include_str!("../tools/ritual-icon-catalog.tsv");
+    const ICON_CATALOG: &str = include_str!("../tools/ritual-replay/ritual-icon-catalog.tsv");
 
     type FixtureIcon<'a> = ((i32, i32, i32, i32), &'a str);
 
@@ -1969,3 +1970,7 @@ mod tests {
         assert!(!defer_button_contains((1099, 274), (0, 0)));
     }
 }
+
+#[cfg(test)]
+#[path = "ritual_replay_expectations.rs"]
+mod replay_expectations;
