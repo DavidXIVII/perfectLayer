@@ -2,8 +2,7 @@
 
 [![Download Windows installer](https://img.shields.io/badge/Windows%20installer-e8b975?style=for-the-badge)](https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO-Setup.exe)
 [![Download portable EXE](https://img.shields.io/badge/Portable%20EXE-e8b975?style=for-the-badge)](https://github.com/DavidXIVII/perfectLayer/releases/latest/download/CompanionIO.exe)
-
-[Try the interactive demos](https://davidxivii.github.io/perfectLayer/)
+[![Visit the CompanionIO site](https://img.shields.io/badge/Site-e8b975?style=for-the-badge)](https://davidxivii.github.io/perfectLayer/)
 
 [![Stable release](https://img.shields.io/github/v/release/DavidXIVII/perfectLayer?label=stable)](https://github.com/DavidXIVII/perfectLayer/releases/latest)
 [![Main checks](https://github.com/DavidXIVII/perfectLayer/actions/workflows/delivery.yml/badge.svg?branch=main)](https://github.com/DavidXIVII/perfectLayer/actions/workflows/delivery.yml)
