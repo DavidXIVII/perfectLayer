@@ -75,5 +75,14 @@ test("Stable prepares only the selected commit and uses its source for the next 
   git("switch", "main");
   assert.equal(git("rev-parse", "HEAD"), main);
   assert.match(release("--build-version"), /^0\.5\.0-dev\+g/);
-  assert.equal(release("--prepare-stable", "v0.4.1", main), "0.5.0");
+  release("--sync-stable-version", "0.4.1");
+  release("--sync-stable-version", "0.4.0");
+  for (const file of ["Cargo.toml", "Cargo.lock"]) {
+    assert.match(readFileSync(join(cwd, "PoEOverlay", file), "utf8"), /version = "0\.4\.1"/);
+  }
+  assert.equal(git("diff", "--name-only"), "PoEOverlay/Cargo.lock\nPoEOverlay/Cargo.toml");
+  git("add", "PoEOverlay");
+  git("commit", "-m", "chore: sync Cargo version to v0.4.1");
+  const syncedMain = git("rev-parse", "HEAD");
+  assert.equal(release("--prepare-stable", "v0.4.1", syncedMain), "0.5.0");
 });

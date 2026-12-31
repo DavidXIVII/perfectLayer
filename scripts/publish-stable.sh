@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ "$NOTES_START_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tag="v$RELEASE_VERSION"
 tagged_commit="$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)"
 if [[ -n "$tagged_commit" && "$tagged_commit" != "$RELEASE_SHA" ]]; then
@@ -16,5 +17,5 @@ if draft="$(gh release view "$tag" --json isDraft --jq .isDraft)"; then
   gh release upload "$tag" CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt --clobber
   gh release edit "$tag" --draft=false
 else
-  gh release create "$tag" --target "$RELEASE_SHA" --generate-notes CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
+  gh release create "$tag" --target "$RELEASE_SHA" --generate-notes --notes-start-tag "$NOTES_START_TAG" CompanionIO-Setup.exe CompanionIO.exe SHA256SUMS.txt
 fi

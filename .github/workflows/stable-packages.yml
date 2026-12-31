@@ -9,6 +9,9 @@ on:
       release_version:
         type: string
         required: true
+      notes_start_tag:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -143,5 +146,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ inputs.release_version }}
           RELEASE_SHA: ${{ inputs.release_sha }}
+          NOTES_START_TAG: ${{ inputs.notes_start_tag }}
         shell: bash
         run: git show "$GITHUB_SHA:scripts/publish-stable.sh" | bash
