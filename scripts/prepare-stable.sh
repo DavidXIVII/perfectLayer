@@ -13,6 +13,7 @@ baseline="$(gh release view --json tagName --jq .tagName)"
 version="$(node scripts/release.mjs --prepare-stable "$baseline" "$SOURCE_SHA")"
 if [[ -z "$version" ]]; then
   echo "No release-worthy commits after $baseline at $SOURCE_SHA." >> "$GITHUB_STEP_SUMMARY"
+  echo "version=${baseline#v}" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
