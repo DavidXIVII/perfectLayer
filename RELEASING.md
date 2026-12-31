@@ -10,6 +10,8 @@ Ship general-availability releases through GitHub Actions.
 
 The workflow sets the version and writes the changelog. **Stable release packages (automatic)** verifies the packages, publishes the release, and deploys the download page. GitHub’s **Draft a new release** button bypasses those checks.
 
+After publication, the workflow opens a PR to sync the Cargo version on `main`. Approve its Windows CI run if GitHub prompts, then merge the PR once the checks pass.
+
 ## Prepare a Windows package
 
 For local package testing, run from the repository root on a Windows account without CompanionIO installed.
@@ -36,3 +38,4 @@ The test checks backup failure recovery, the installed version, and saved prefer
 ## Release automation setup
 
 Allow the workflow to create `release/v*` branches and version tags. Set **GitHub Actions** as the source under **Settings → Pages**.
+Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**. The workflow uses this permission to open the version-sync PR.

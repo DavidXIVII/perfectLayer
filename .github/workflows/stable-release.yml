@@ -26,6 +26,7 @@ jobs:
     outputs:
       release_sha: ${{ steps.snapshot.outputs.sha }}
       release_version: ${{ steps.snapshot.outputs.version }}
+      notes_start_tag: ${{ steps.snapshot.outputs.notes_start_tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,3 +55,25 @@ jobs:
     with:
       release_sha: ${{ needs.prepare.outputs.release_sha }}
       release_version: ${{ needs.prepare.outputs.release_version }}
+      notes_start_tag: ${{ needs.prepare.outputs.notes_start_tag }}
+
+  sync_main_version:
+    name: Open Cargo version sync PR
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Open version sync PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+        run: bash scripts/sync-stable-version.sh

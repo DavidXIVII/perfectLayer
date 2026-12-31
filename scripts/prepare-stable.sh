@@ -32,3 +32,4 @@ fi
 echo "Release v$version from $SOURCE_SHA ($sha)" >> "$GITHUB_STEP_SUMMARY"
 echo "sha=$sha" >> "$GITHUB_OUTPUT"
 echo "version=$version" >> "$GITHUB_OUTPUT"
+echo "notes_start_tag=$baseline" >> "$GITHUB_OUTPUT"
