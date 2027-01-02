@@ -1,5 +1,10 @@
 # PoE 2 content refresh
 
+The **Scan PoE 2 content updates** Action runs two independent daily checks and can also run manually from `main`.
+
+- **poe.re catalog revisions.** When the Waystone, Relic, or crafting catalogs change, the job runs the catalog tests and opens or updates a PR on `automation/poe-search-catalogs`. Keep edits to that branch in the workflow. Enable **Allow GitHub Actions to create and approve pull requests** in the repository Actions settings and approve the PR's workflow runs when GitHub prompts. Merge after Windows checks pass, then use the Stable release workflow to package the catalogs.
+- **Official GGG patches and hotfixes.** The job opens one compatibility review issue for the latest patch if it is newer than the verified patch in `release-info.json`. Use the linked release notes to check affected features before updating compatibility.
+
 After a game patch or feed update, run these read-only checks from `PoEOverlay/settings-tauri`. Resolve failed requests before updating data.
 
 ```sh
