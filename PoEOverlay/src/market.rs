@@ -258,6 +258,15 @@ pub fn format_price(value: f64, mut currency: &str, core: &Value) -> String {
             currency = unit;
         }
     }
+    format_amount(amount, currency)
+}
+
+pub fn format_price_in_currency(value: f64, currency: &str, core: &Value) -> Option<String> {
+    let amount = value * rate(core, currency)?;
+    (amount.is_finite() && amount > 0.0).then(|| format_amount(amount, currency))
+}
+
+fn format_amount(amount: f64, currency: &str) -> String {
     let number = if amount >= 1000.0 {
         let rounded = format!("{:.1}", amount / 1000.0);
         format!("{}k", rounded.strip_suffix(".0").unwrap_or(&rounded))
@@ -313,6 +322,9 @@ pub fn quote_rows(feed: &Value, currency: &str) -> io::Result<Vec<String>> {
         let Some(value) = positive(&line["primaryValue"]) else {
             continue;
         };
+        let Some(label) = format_price_in_currency(value, currency, core) else {
+            continue;
+        };
         let units = ["exalted", "chaos", "divine"].map(|unit| {
             rate(core, unit)
                 .map(|rate| value * rate)
@@ -321,11 +333,8 @@ pub fn quote_rows(feed: &Value, currency: &str) -> io::Result<Vec<String>> {
                 .unwrap_or_default()
         });
         rows.push(format!(
-            "{name}\t{}\t{}\t{}\t{}\t{id}",
-            format_price(value, currency, core),
-            units[0],
-            units[1],
-            units[2]
+            "{name}\t{label}\t{}\t{}\t{}\t{id}",
+            units[0], units[1], units[2]
         ));
     }
     if rows.is_empty()
@@ -575,7 +584,7 @@ mod tests {
         });
         assert_eq!(
             quote_rows(&feed, "exalted").unwrap(),
-            ["Omen\t900c\t2500\t900\t10\tomen"]
+            ["Omen\t2.5ke\t2500\t900\t10\tomen"]
         );
     }
 }

@@ -4,6 +4,7 @@ mod quick_regex;
 mod currency_strip;
 mod debug_log;
 mod shortcut_settings;
+mod item_check_window;
 use crate::settings_bridge;
 use tauri::Manager;
 
@@ -116,6 +117,7 @@ fn call_bridge(action: &str, mut payload: serde_json::Value) -> Result<serde_jso
 }
 
 pub fn run(mode: &str) {
+    let item_check = mode == "--item-check";
     let loot_filter = mode == "--loot-filter";
     let live = mode == "--live-overlay";
     let quick = mode == "--quick-regex";
@@ -145,6 +147,9 @@ pub fn run(mode: &str) {
     tauri::Builder::default()
         .manage(live_overlay::LiveOverlay::default())
         .setup(move |app| {
+            if item_check {
+                return Ok(item_check_window::open(app)?);
+            }
             if loot_filter {
                 return Ok(loot_filter::open(app)?);
             }
@@ -172,7 +177,7 @@ pub fn run(mode: &str) {
             let _ = window.set_focus();
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![loot_filter::loot_filter, request, check_stable_update, download_stable_upgrade, install_stable_upgrade, open_portable_update, window_action, debug_log::read_debug_log, debug_log::copy_log_directory, shortcut_settings::overlay_shortcuts, quick_regex::toggle_quick_regex_overlay, live_overlay::live_frame, live_overlay::ritual_action, currency_strip::strip_ready, currency_strip::drag_strip])
+        .invoke_handler(tauri::generate_handler![item_check_window::item_check_filters, item_check_window::item_trade_search, item_check_window::open_item_trade, loot_filter::loot_filter, request, check_stable_update, download_stable_upgrade, install_stable_upgrade, open_portable_update, window_action, debug_log::read_debug_log, debug_log::copy_log_directory, shortcut_settings::overlay_shortcuts, quick_regex::toggle_quick_regex_overlay, live_overlay::live_frame, live_overlay::ritual_action, currency_strip::strip_ready, currency_strip::drag_strip])
         .build(context)
         .expect("Failed to launch CompanionIO")
         .run(move |_, event| {

@@ -99,9 +99,12 @@ pub fn start(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 .ok()
         })
         .and_then(|values| <[i32; 2]>::try_from(values).ok());
-    // Center on the 885px-wide stash panel in game-client coordinates.
-    let centered = 443 - size.width as i32 / 2;
-    let [mut x, y] = saved.unwrap_or([centered, 1023]);
+    let (center, default_y) = if args.get(7).is_some_and(|panel| panel == "Inventory") {
+        (2115, 1150)
+    } else {
+        (443, 1023)
+    };
+    let [mut x, y] = saved.unwrap_or([center - size.width as i32 / 2, default_y]);
     if args.get(7).is_some_and(|tab| tab == "Essences")
         && x < 542
         && x + size.width as i32 > 348

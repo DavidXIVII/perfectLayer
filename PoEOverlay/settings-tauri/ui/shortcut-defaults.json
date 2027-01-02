@@ -5,5 +5,7 @@
   "ritual": "Ctrl+Z",
   "tooltip": "Ctrl+Shift+Z",
   "quickRegex": "Ctrl+Shift+R",
-  "lootFilter": "Ctrl+Shift+F"
+  "lootFilter": "Ctrl+Shift+F",
+  "itemCheck": "Ctrl+Q",
+  "itemAdvanced": "Ctrl+Alt+Q"
 }

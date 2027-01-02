@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CompanionIO Item Check</title>
+  <link rel="stylesheet" href="./typography.css">
+  <link rel="stylesheet" href="./item-check.css">
+  <script type="module" src="./item-check.js"></script>
+</head>
+<body>
+  <header id="titlebar">
+    <div><h1 id="name">Item Check</h1><p id="base"></p><dl id="conditions" hidden></dl></div>
+    <button id="close" type="button" aria-label="Close item check">×</button>
+  </header>
+  <main>
+    <form id="filters">
+      <h2>Stat filters</h2>
+      <div id="stats"></div>
+      <button type="submit" id="search">Search listings</button>
+    </form>
+    <section aria-label="Market listings" class="results">
+      <div class="currency-picker">
+        <label for="display-currency">Display currency</label>
+        <select id="display-currency">
+          <option value="exalted">Exalted Orb</option>
+          <option value="chaos">Chaos Orb</option>
+          <option value="divine">Divine Orb</option>
+        </select>
+      </div>
+      <p id="currency-error" role="status" hidden></p>
+      <p id="status" role="status">Choose your filters and search for listings.</p>
+      <p id="cooldown" hidden></p>
+      <div class="estimate" hidden>
+        <div id="price-label">Average price</div>
+        <strong id="average"></strong>
+      </div>
+      <p id="unsupported" hidden></p>
+      <table hidden aria-label="Matching market listings">
+        <thead><tr><th scope="col">Price</th><th scope="col">Seller</th><th scope="col">Listed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="trade" type="button">Open trade search</button>
+    </section>
+  </main>
+</body>
+</html>

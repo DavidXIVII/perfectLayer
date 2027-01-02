@@ -60,6 +60,21 @@ fn exchange_artwork(category: &str, name: &str, image: &str) -> Option<(String, 
     (supported && path.ends_with(".webp")).then(|| (image.to_owned(), 1, 1))
 }
 
+fn inventory_artwork(category: &str, name: &str, image: &str) -> Option<String> {
+    if matches!(category, "UncutGems" | "LineageSupportGems") {
+        return None;
+    }
+    if let Some((url, 1, 1)) = exchange_artwork(category, name, image) {
+        return Some(url);
+    }
+    let url = reqwest::Url::parse(image).ok()?;
+    (url.origin().ascii_serialization() == "https://assets.poe.ninja"
+        && (url.path().starts_with("/poe2/items/stackablecurrency/")
+            || url.path().starts_with("/poe2/items/soulcore/"))
+        && url.path().ends_with(".webp"))
+    .then(|| url.into())
+}
+
 fn name_id(item: &Value) -> Option<(&str, &str)> {
     let name = item["name"].as_str().filter(|name| valid_text(name))?;
     let id = item["itemId"]
@@ -314,11 +329,13 @@ pub fn refresh_catalog(prices: &Path) -> io::Result<()> {
     };
     let assets = artwork_directory(prices)?;
     let output = prices.with_extension("altar-reference");
+    let inventory_output = prices.with_extension("inventory-reference");
     let _guard = lock(&output.with_extension("altar-reference.guard"))?;
     let attempt = assets.join(format!("{}.rewards-attempt", digest(league, 8)));
     let attempt_time = modified(&attempt);
     if fresh(attempt_time)
         && modified(&core_path) <= attempt_time
+        && inventory_output.is_file()
         && fs::read_to_string(&output).is_ok_and(|text| {
             text.lines().next().and_then(|line| line.split('\t').next()) == Some(league)
         })
@@ -334,6 +351,7 @@ pub fn refresh_catalog(prices: &Path) -> io::Result<()> {
         .collect();
     let (mut entries, mut quotes) = reference_entries(&stash, &ritual["core"]);
     let mut exchange = BTreeMap::new();
+    let mut inventory_icons = BTreeMap::new();
     let mut ambiguous = BTreeSet::new();
     for category in market::EXCHANGE {
         let feed = if category == "Ritual" {
@@ -352,10 +370,13 @@ pub fn refresh_catalog(prices: &Path) -> io::Result<()> {
             let exalted = fields.nth(1).and_then(|s| s.parse::<f64>().ok());
             let divine = fields.nth(1).and_then(|s| s.parse::<f64>().ok());
             let id = fields.next().unwrap_or_default();
-            let url = items
+            let image = items
                 .get(id)
-                .and_then(|item| item["image"].as_str())
-                .and_then(|image| exchange_artwork(category, name, image));
+                .and_then(|item| item["image"].as_str());
+            if let Some(url) = image.and_then(|image| inventory_artwork(category, name, image)) {
+                inventory_icons.insert(name.to_owned(), url);
+            }
+            let url = image.and_then(|image| exchange_artwork(category, name, image));
             if let Some((url, width, height)) = url
                 && let (Some(divine), Some(exalted)) = (divine, exalted)
             {
@@ -438,7 +459,19 @@ pub fn refresh_catalog(prices: &Path) -> io::Result<()> {
             );
         }
     }
-    publish_catalog(prices, &output, &assets, league, references, quotes, icon_map)
+    publish_catalog(prices, &output, &assets, league, references, quotes, icon_map)?;
+    let mut inventory = format!("{league}\n");
+    for (name, url) in inventory_icons {
+        if let Ok((_, fingerprint)) = prepare_artwork(&assets, &url, true, &mut failures) {
+            use std::fmt::Write;
+            let _ = writeln!(inventory, "{name}\t{fingerprint}");
+        }
+    }
+    let _selection_guard = lock(prices)?;
+    if market::selection(&fs::read_to_string(prices)?).league == *league {
+        atomic_write(&inventory_output, inventory, None)?;
+    }
+    Ok(())
 }
 
 fn publish_catalog(

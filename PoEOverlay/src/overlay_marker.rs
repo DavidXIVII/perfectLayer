@@ -78,8 +78,6 @@ unsafe extern "system" {
     fn SetWindowTextW(window: Handle, text: *const u16) -> i32;
     fn GetAsyncKeyState(key: i32) -> i16;
     fn GetCursorPos(point: *mut Point) -> i32;
-    fn WindowFromPoint(point: Point) -> Handle;
-    fn GetWindowThreadProcessId(window: Handle, pid: *mut u32) -> u32;
     fn BeginPaint(window: Handle, paint: *mut Paint) -> Handle;
     fn EndPaint(window: Handle, paint: *const Paint) -> i32;
     fn GetClientRect(window: Handle, rect: *mut Rect) -> i32;
@@ -980,12 +978,6 @@ impl OverlayMarker {
     pub fn cursor_position() -> Option<(i32, i32)> {
         let mut point = Point { x: 0, y: 0 };
         (unsafe { GetCursorPos(&mut point) } != 0).then_some((point.x, point.y))
-    }
-
-    pub fn process_at_cursor((x, y): (i32, i32)) -> u32 {
-        let mut pid = 0;
-        unsafe { GetWindowThreadProcessId(WindowFromPoint(Point { x, y }), &mut pid) };
-        pid
     }
 
     pub fn stash_input() -> u8 {

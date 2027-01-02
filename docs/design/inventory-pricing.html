@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory &amp; stash · CompanionIO design preview</title>
+  <link rel="stylesheet" href="../../PoEOverlay/settings-tauri/ui/live-overlay.css">
+  <link rel="stylesheet" href="inventory-pricing.css">
+</head>
+<body>
+  <header class="preview">
+    <img src="../../PoEOverlay/settings-tauri/ui/art/startup-waystone.png" alt="">
+    <strong>CompanionIO</strong>
+    <span>Inventory &amp; stash</span>
+    <small>Design preview · Sample prices</small>
+  </header>
+  <main>
+    <div id="boards">
+      <section><h2>Stash</h2><div class="grid" id="stash"></div></section>
+      <section><h2>Inventory</h2><div class="grid" id="inventory"></div></section>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+    <section id="advanced" aria-label="Advanced price check" hidden>
+      <header class="item">
+        <div class="icon"><img id="art" alt=""></div>
+        <div>
+          <h1></h1>
+          <div id="base"></div>
+        </div>
+        <div class="league"><small>League</small>Conquerors of Wraeclast</div>
+        <button id="close" aria-label="Close advanced search" title="Close (Esc)">×</button>
+      </header>
+      <div class="columns">
+        <form>
+          <div class="line"><h2>Stat filters</h2><button type="reset">Reset</button></div>
+          <div class="line labels"><span>Item properties</span><span>Minimum</span></div>
+          <div id="properties"></div>
+          <div class="labels">Implicit</div>
+          <div id="implicit"></div>
+          <div class="labels">Explicit modifiers</div>
+          <div id="explicit"></div>
+          <button type="submit">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/>
+            </svg>
+            Search listings
+          </button>
+        </form>
+        <section class="results" aria-label="Market listings">
+          <div id="trade-status" role="status" hidden></div>
+          <div class="estimate">
+            <div><small>Average price</small><strong id="average"></strong></div>
+            <div id="count" role="status"></div>
+          </div>
+          <table aria-label="Matching listings">
+            <thead><tr><th>Price ↑</th><th>Seller</th><th>Listed</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="empty" hidden>No matches. Lower a minimum or uncheck a modifier.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="Preview shortcuts">
+    <button data-mode="scan"><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>Scan stacks</span></button>
+    <button data-mode="quick"><kbd>Ctrl</kbd> + <kbd>Q</kbd><span>Quick price</span></button>
+    <button data-mode="advanced"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Q</kbd><span>Advanced search</span></button>
+    <button id="simulate-limit">Preview trade cooldown</button>
+  </nav>
+  <script src="inventory-pricing.js"></script>
+</body>
+</html>

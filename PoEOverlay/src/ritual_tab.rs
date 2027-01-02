@@ -351,14 +351,17 @@ pub enum StashScan {
     UniqueTooltip(Vec<u8>),
 }
 
-enum CaptureTarget {
-    Stash,
+enum CaptureTarget<'a> {
+    Stash(Option<(&'a str, &'a str, crate::StashDisplay, &'a mut crate::inventory_scan::GridScan)>),
     Altar { defer_only: bool },
     UniqueTooltip,
 }
 
-pub fn scan_stash(left: i32, top: i32) -> Option<StashScan> {
-    capture(left, top, CaptureTarget::Stash, "", "", || {})
+pub fn scan_stash(
+    left: i32, top: i32,
+    grids: Option<(&str, &str, crate::StashDisplay, &mut crate::inventory_scan::GridScan)>,
+) -> Option<StashScan> {
+    capture(left, top, CaptureTarget::Stash(grids), "", "", || {})
 }
 
 pub fn scan_altar(
@@ -403,25 +406,87 @@ pub fn favours_visible_on_screen(left: i32, top: i32) -> bool {
 fn capture(
     left: i32,
     top: i32,
-    target: CaptureTarget,
+    target: CaptureTarget<'_>,
     catalog: &str,
     reference: &str,
     progress: impl FnOnce(),
 ) -> Option<StashScan> {
     const X: i32 = 70;
     const Y: i32 = 160;
-    let capture_x = if matches!(target, CaptureTarget::Stash) {
+    let capture_grid = matches!(target, CaptureTarget::Stash(Some(_)));
+    let capture_x = if capture_grid {
+        0
+    } else if matches!(target, CaptureTarget::Stash(_)) {
         40
     } else {
         X
     };
-    let (width, height) = if matches!(target, CaptureTarget::UniqueTooltip) {
+    let capture_y = if capture_grid { 0 } else { Y };
+    let (width, height) = if capture_grid {
+        (2560, 1170)
+    } else if matches!(target, CaptureTarget::UniqueTooltip) {
         (2460, 1190)
     } else {
         (1260 - capture_x, 910)
     };
+    capture_pixels(left + capture_x, top + capture_y, width, height, |sample| {
+        let pixel = |x, y| sample(x - capture_x, y - capture_y);
+        let mut occupied = None;
+        let rune_header = [
+            (85, 167, [66, 69, 68]),
+            (95, 175, [90, 80, 64]),
+            (140, 170, [92, 87, 78]),
+            (490, 170, [161, 150, 132]),
+            (610, 178, [137, 126, 110]),
+            (702, 170, [135, 126, 104]),
+            (736, 180, [129, 116, 90]),
+            (750, 190, [98, 96, 88]),
+        ];
+        if matches!(target, CaptureTarget::UniqueTooltip) {
+            if crate::ritual_altar::detect(pixel).is_some()
+                || crate::ritual_altar::tooltip_obscures_ritual_panel(pixel)
+            {
+                occupied = Some(StashScan::UniqueTooltip(crate::runeshape::bitmap(
+                    (X, Y, width, height),
+                    pixel,
+                )));
+            }
+        } else if let CaptureTarget::Altar { defer_only } = target {
+            if !defer_only || crate::ritual_altar::defer_active(pixel) {
+                occupied = crate::ritual_altar::detect_with_catalog(
+                    pixel, catalog, reference, progress,
+                )
+                .map(StashScan::Altar);
+            }
+        } else if matches_samples(
+            &rune_header,
+            rune_header.iter().map(|&(x, y, _)| pixel(x, y)),
+        ) {
+            occupied =
+                Some(StashScan::Runeshape(crate::runeshape::reward_bitmap(pixel)));
+        }
+        if matches!(target, CaptureTarget::Stash(_))
+            && occupied.is_none()
+            && let Some(tab) = detect_stash_tab(pixel)
+        {
+            occupied = Some(StashScan::Items(tab, scan_slots(tab, pixel)));
+        }
+        if let CaptureTarget::Stash(Some((snapshot, catalog, display, grids))) = target {
+            *grids = crate::inventory_scan::scan(pixel, snapshot, catalog, display, occupied.is_none());
+        }
+        occupied
+    }).flatten()
+}
+
+pub(crate) fn capture_pixels<T>(
+    left: i32,
+    top: i32,
+    width: i32,
+    height: i32,
+    read: impl FnOnce(&dyn Fn(i32, i32) -> [u8; 3]) -> T,
+) -> Option<T> {
     const SRCCOPY: u32 = 0x00cc0020;
-    // Copy the stash region once for the manual shortcut, then sample the local bitmap.
+    // Sample a single screen capture for each manual scan.
     unsafe {
         let screen = GetDC(null_mut());
         if screen.is_null() {
@@ -443,8 +508,8 @@ fn capture(
                     width,
                     height,
                     screen,
-                    left + capture_x,
-                    top + Y,
+                    left,
+                    top,
                     SRCCOPY,
                 ) != 0
                 {
@@ -453,49 +518,11 @@ fn capture(
                         bits.cast::<u8>(),
                         (width * height * 4) as usize,
                     );
-                    let pixel = |x, y| {
-                        let offset = (((y - Y) * width + x - capture_x) * 4) as usize;
+                    let pixel = |x: i32, y: i32| {
+                        let offset = ((y * width + x) * 4) as usize;
                         [pixels[offset + 2], pixels[offset + 1], pixels[offset]]
                     };
-                    let rune_header = [
-                        (85, 167, [66, 69, 68]),
-                        (95, 175, [90, 80, 64]),
-                        (140, 170, [92, 87, 78]),
-                        (490, 170, [161, 150, 132]),
-                        (610, 178, [137, 126, 110]),
-                        (702, 170, [135, 126, 104]),
-                        (736, 180, [129, 116, 90]),
-                        (750, 190, [98, 96, 88]),
-                    ];
-                    if matches!(target, CaptureTarget::UniqueTooltip) {
-                        if crate::ritual_altar::detect(pixel).is_some()
-                            || crate::ritual_altar::tooltip_obscures_ritual_panel(pixel)
-                        {
-                            occupied = Some(StashScan::UniqueTooltip(crate::runeshape::bitmap(
-                                (X, Y, width, height),
-                                pixel,
-                            )));
-                        }
-                    } else if let CaptureTarget::Altar { defer_only } = target {
-                        if !defer_only || crate::ritual_altar::defer_active(pixel) {
-                            occupied = crate::ritual_altar::detect_with_catalog(
-                                pixel, catalog, reference, progress,
-                            )
-                            .map(StashScan::Altar);
-                        }
-                    } else if matches_samples(
-                        &rune_header,
-                        rune_header.iter().map(|&(x, y, _)| pixel(x, y)),
-                    ) {
-                        occupied =
-                            Some(StashScan::Runeshape(crate::runeshape::reward_bitmap(pixel)));
-                    }
-                    if matches!(target, CaptureTarget::Stash)
-                        && occupied.is_none()
-                        && let Some(tab) = detect_stash_tab(pixel)
-                    {
-                        occupied = Some(StashScan::Items(tab, scan_slots(tab, pixel)));
-                    }
+                    occupied = Some(read(&pixel));
                 }
                 SelectObject(memory, previous);
             }

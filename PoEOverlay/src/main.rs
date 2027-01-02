@@ -22,7 +22,11 @@ mod shortcuts;
 mod game_window;
 mod overlay_marker;
 mod item_artwork;
+mod item_clipboard;
+mod item_check;
+mod item_prices;
 mod instance;
+mod inventory_scan;
 mod market;
 mod storage;
 mod ritual_altar;
@@ -257,15 +261,41 @@ fn outside_stash_contents((x, y): (i32, i32), (left, top): (i32, i32)) -> bool {
 }
 
 fn shortcut_pressed(
-    chord: (u8, bool),
-    modifiers: (bool, bool, bool),
+    chord: (u8, bool, bool),
+    modifiers: (bool, bool, bool, bool),
     keys_down: &[bool; 256],
     keys_were_down: &[bool; 256],
 ) -> bool {
-    let (key, needs_shift) = chord;
-    let (control, shift, extra_modifier) = modifiers;
+    let (key, needs_shift, needs_alt) = chord;
+    let (control, shift, alt, windows) = modifiers;
     let key = usize::from(key);
-    control && !extra_modifier && shift == needs_shift && keys_down[key] && !keys_were_down[key]
+    control && !windows && shift == needs_shift && alt == needs_alt && keys_down[key] && !keys_were_down[key]
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum PriceShortcutTarget {
+    Ritual,
+    CloseRuneshaping,
+    CloseStash,
+    Detect,
+}
+
+fn price_shortcut_target(
+    ritual_requested: bool,
+    ritual_active: bool,
+    close_runeshaping: bool,
+    close_stash: bool,
+    favours_visible: impl FnOnce() -> bool,
+) -> PriceShortcutTarget {
+    if ritual_requested && (ritual_active || favours_visible()) {
+        PriceShortcutTarget::Ritual
+    } else if close_runeshaping {
+        PriceShortcutTarget::CloseRuneshaping
+    } else if close_stash {
+        PriceShortcutTarget::CloseStash
+    } else {
+        PriceShortcutTarget::Detect
+    }
 }
 
 fn stash_dismissal(now: u8, previous: u8, outside: bool) -> Option<&'static str> {
@@ -320,7 +350,7 @@ fn started_game(last_window: &mut Option<usize>, current_window: Option<usize>) 
 }
 
 fn main() -> std::process::ExitCode {
-    if let Some(mode @ ("--settings" | "--live-overlay" | "--quick-regex" | "--currency-strip" | "--loot-filter")) =
+    if let Some(mode @ ("--settings" | "--live-overlay" | "--quick-regex" | "--currency-strip" | "--loot-filter" | "--item-check")) =
         std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str)
     {
         webview::run(mode);
@@ -417,8 +447,8 @@ fn run() -> io::Result<()> {
     let mut bindings = shortcuts::load(shortcut_path.as_deref());
     let mut last_shortcut_reload = std::time::Instant::now();
     println!(
-        "In PoE 2: {} toggles Stash, {} toggles Runeshaping, {} scans Ritual, and {} opens Settings.",
-        bindings["stash"], bindings["runeshape"], bindings["ritual"], bindings["settings"],
+        "In PoE 2: {} toggles stash and inventory, {} checks an item, and {} opens Item Check.",
+        bindings["stash"], bindings["itemCheck"], bindings["itemAdvanced"],
     );
 
     let mut enabled = false;
@@ -465,6 +495,8 @@ fn run() -> io::Result<()> {
     let mut last_game_window = None;
     let mut startup_notice: Option<overlay_marker::StartupNotice> = None;
     let mut scan_feedback: Option<scan_feedback::ScanFeedback> = None;
+    let mut item_prices = item_prices::ItemPrices::default();
+    let mut grid_prices = inventory_scan::GridPrices::default();
     loop {
         let mut prices_changed = false;
         let mut stash_display_changed = false;
@@ -506,10 +538,11 @@ fn run() -> io::Result<()> {
         }
         let control = OverlayMarker::key_down(0x11);
         let shift = OverlayMarker::key_down(0x10);
-        let extra_modifier = [0x12, 0x5b, 0x5c].into_iter().any(OverlayMarker::key_down);
+        let alt = OverlayMarker::key_down(0x12);
+        let windows = [0x5b, 0x5c].into_iter().any(OverlayMarker::key_down);
         let triggered = |action: &str| {
             !shortcuts_changed && shortcuts::chord(&bindings[action]).is_some_and(|chord| {
-                shortcut_pressed(chord, (control, shift, extra_modifier), &keys_down, &keys_were_down)
+                shortcut_pressed(chord, (control, shift, alt, windows), &keys_down, &keys_were_down)
             })
         };
         let tooltip_requested = triggered("tooltip");
@@ -518,9 +551,10 @@ fn run() -> io::Result<()> {
         let loot_filter_requested = triggered("lootFilter");
         let regex_requested = triggered("quickRegex");
         let settings_requested = triggered("settings");
+        let requested_item_check = ["itemAdvanced", "itemCheck"].into_iter().find(|action| triggered(action));
         keys_were_down = keys_down;
         let input = OverlayMarker::stash_input();
-        let dismissal_previous = if control || shift || extra_modifier {
+        let dismissal_previous = if control || shift || alt || windows {
             previous_input | OverlayMarker::SPACE_INPUT
         } else {
             previous_input
@@ -546,6 +580,23 @@ fn run() -> io::Result<()> {
         tauri_overlay::place_game(game);
         if scan_feedback.as_ref().is_some_and(|notice| !notice.is_current(active_game.as_ref())) {
             scan_feedback = None;
+        }
+        let item_notice = item_prices.poll(active_game, input & !dismissal_previous != 0, &price_path, &loading_path);
+        if let Err(error) = &item_notice {
+            eprintln!("Item check failed: {error}");
+        }
+        if let Some(action) = requested_item_check {
+            println!("{} detected for item check. Foreground PoE 2: {}.", bindings[action], active_game.is_some());
+        }
+        if let Some(target) = active_game {
+            match item_notice {
+                Ok(Some(message)) => scan_feedback = scan_feedback::ScanFeedback::show(target, &message),
+                Err(error) => scan_feedback = scan_feedback::ScanFeedback::show(target, &error.to_string()),
+                Ok(None) => {}
+            }
+            if let Some(action) = requested_item_check {
+                item_prices.start(&price_path, target, action == "itemAdvanced");
+            }
         }
         if game.is_none()
             || startup_notice
@@ -685,6 +736,13 @@ fn run() -> io::Result<()> {
             let mut close_altar = false;
             let unsupported_size;
             if bounds.supports_price_scans() {
+                let shortcut_target = price_shortcut_target(
+                    ritual_toggled && !tooltip_requested,
+                    altar_panel.is_some() || ritual_session.has_pending_scan(),
+                    runeshape_toggled && rune_prices.is_active(),
+                    stash_toggled && (enabled || grid_prices.currency_panel().is_some()),
+                    || ritual_tab::favours_visible_on_screen(bounds.left, bounds.top),
+                );
                 if tooltip_requested {
                     close_altar = true;
                     rune_prices.hide();
@@ -704,17 +762,47 @@ fn run() -> io::Result<()> {
                     } else {
                         feedback = Some("Hover a unique reward in Ritual Favours, then scan its tooltip.");
                     }
-                } else if runeshape_toggled && rune_prices.is_active() {
-                    rune_prices.hide();
-                } else if stash_toggled && enabled {
+                } else if shortcut_target == PriceShortcutTarget::Ritual {
                     enabled = false;
-                    println!("{} overlay closed with {}.", tab.name(), bindings["stash"]);
-                } else if ritual_toggled && (altar_panel.is_some() || ritual_session.has_pending_scan()) {
+                    grid_prices.clear();
+                    rune_prices.hide();
                     altar_panel = None;
                     ritual_session.cancel();
                     ritual_session.request_scan(std::time::Instant::now());
+                    println!("Ritual shortcut selected Favours.");
+                } else if shortcut_target == PriceShortcutTarget::CloseRuneshaping {
+                    rune_prices.hide();
+                } else if shortcut_target == PriceShortcutTarget::CloseStash {
+                    if enabled {
+                        println!("{} overlay closed with {}.", tab.name(), bindings["stash"]);
+                    } else {
+                        println!("Stash and inventory grid prices closed with {}.", bindings["stash"]);
+                    }
+                    enabled = false;
+                    grid_prices.clear();
                 } else {
-                    match ritual_tab::scan_stash(bounds.left, bounds.top) {
+                    let data = snapshot.as_deref().unwrap_or_default();
+                    let catalog = if stash_toggled {
+                        inventory_scan::cached_artwork(&price_path, market_league)
+                    } else {
+                        String::new()
+                    };
+                    let mut grids = inventory_scan::GridScan::default();
+                    let scan = ritual_tab::scan_stash(bounds.left, bounds.top, stash_toggled.then_some((
+                        data, &catalog, stash_display, &mut grids,
+                    )));
+                    let grid_recognized = grids.recognized();
+                    let stash_has_no_prices = grids.stash_prices == Some(0);
+                    if grid_recognized {
+                        strip_attempted = false;
+                        for (panel, count) in [("Inventory", grids.inventory_prices), ("Regular stash", grids.stash_prices)] {
+                            if let Some(count) = count {
+                                println!("{panel} grid detected. Showing {count} stack prices from {} cached icons.", catalog.lines().count());
+                            }
+                        }
+                        grid_prices.show(game_window, grids)?;
+                    }
+                    match scan {
                         Some(ritual_tab::StashScan::Items(detected, slots)) if stash_toggled => {
                             close_altar = true;
                             rune_prices.hide();
@@ -764,11 +852,22 @@ fn run() -> io::Result<()> {
                         ) => {
                             unreachable!("stash capture cannot scan the altar")
                         }
+                        None if stash_toggled && grid_recognized => {
+                            if !grid_prices.visible() || stash_has_no_prices {
+                                feedback = Some(if catalog.is_empty() {
+                                    "Item artwork cache is being prepared. Try again after it refreshes."
+                                } else if stash_has_no_prices {
+                                    "No stacks with cached prices recognized in this stash tab."
+                                } else {
+                                    "No recognized stacks with cached prices in the open grids."
+                                });
+                            }
+                        }
                         None if ritual_toggled => {
                             ritual_session.request_scan(std::time::Instant::now());
                         }
                         None if stash_toggled => {
-                            feedback = Some("Stash layout not recognized.\nOpen a supported special stash tab and scan again.");
+                            feedback = Some("Open your inventory or a supported stash tab and scan again.");
                         }
                         _ if ritual_toggled => {
                             feedback = Some("Open Ritual Favours and press the Ritual shortcut again.");
@@ -809,6 +908,18 @@ fn run() -> io::Result<()> {
             .filter(|bounds| bounds.supports_price_scans())
             .map(|bounds| (bounds.left, bounds.top));
         let pressed = input & !dismissal_previous;
+        let over_currency_picker = !league_panel && pressed & 2 != 0
+            && settings.as_ref().is_some_and(|child| {
+                OverlayMarker::cursor_position().is_some_and(|cursor| {
+                    game_window::over_currency_picker(child.id(), cursor)
+                })
+            });
+        if prices_changed && let Some(data) = snapshot.as_deref() {
+            grid_prices.refresh_prices(data, stash_display)?;
+        }
+        grid_prices.update(active_game, !stash_toggled && (
+            stash_dismissal(input, dismissal_previous, !over_currency_picker).is_some() || stash_display_changed
+        ), stash_display.breakdown)?;
         if pressed & 2 != 0
             && rune_prices.is_active()
             && let Some(origin) = game_origin
@@ -927,6 +1038,7 @@ fn run() -> io::Result<()> {
                     scan_rewards(left, top, &catalog, &reference, defer_only, &mut loading)
             {
                 enabled = false;
+                grid_prices.clear();
                 rune_prices.hide();
                 altar_owner = active_game.as_ref().map_or(0, |(window, _)| *window);
                 altar_suspended = false;
@@ -1036,9 +1148,7 @@ fn run() -> io::Result<()> {
             let outside_contents = OverlayMarker::cursor_position().is_some_and(|cursor| {
                 (outside_stash_contents(cursor, game_origin)
                     || tab.subtab_clicked((cursor.0 - game_origin.0, cursor.1 - game_origin.1)))
-                    && settings
-                        .as_ref()
-                        .is_none_or(|child| child.id() != OverlayMarker::process_at_cursor(cursor))
+                    && !over_currency_picker
             });
             if let Some(reason) = stash_dismissal(input, dismissal_previous, outside_contents) {
                 enabled = false;
@@ -1046,11 +1156,12 @@ fn run() -> io::Result<()> {
             }
         }
         previous_input = input;
-        if !enabled && loading && !league_panel && !dismiss_path.exists() {
+        let strip_panel = if enabled { Some(tab.name()) } else { grid_prices.currency_panel() };
+        if strip_panel.is_none() && loading && !league_panel && !dismiss_path.exists() {
             let _ = std::fs::write(&dismiss_path, []);
         }
         if !loading
-            && (!enabled || open_league)
+            && (strip_panel.is_none() || open_league)
             && !league_panel
             && (session_alpha == 0 || game_origin.is_none() || open_league)
             && let Some(mut child) = settings.take()
@@ -1059,10 +1170,10 @@ fn run() -> io::Result<()> {
             let _ = child.wait();
             let _ = std::fs::remove_file(&dismiss_path);
         }
-        let strip_bounds = game.as_ref().filter(|_| enabled && !strip_attempted && game_origin.is_some());
+        let strip_target = strip_panel.zip(game).filter(|_| !strip_attempted && game_origin.is_some());
         if settings.is_none()
             && initialize_prices.is_none()
-            && (open_league || strip_bounds.is_some())
+            && (open_league || strip_target.is_some())
         {
             let _ = std::fs::remove_file(&dismiss_path);
             league_panel = open_league;
@@ -1072,9 +1183,9 @@ fn run() -> io::Result<()> {
             let mode = if league_panel { "--settings" } else { "--currency-strip" };
             let mut panel_command = webview_command(mode)?;
             panel_command.arg(&price_path).arg(&loading_path).arg(std::process::id().to_string());
-            if !league_panel && let Some(bounds) = strip_bounds {
+            if !league_panel && let Some((panel, bounds)) = strip_target {
                 panel_command.arg(bounds.left.to_string()).arg(bounds.top.to_string())
-                    .arg(tab.name()).arg(game_window::foreground_process_id().to_string());
+                    .arg(panel).arg(game_window::foreground_process_id().to_string());
             }
             match panel_command.spawn() {
                 Ok(child) => {
@@ -1259,6 +1370,18 @@ mod tests {
     }
 
     #[test]
+    fn favours_win_the_shared_shortcut_even_with_grid_prices_open() {
+        use PriceShortcutTarget::*;
+
+        assert_eq!(price_shortcut_target(true, false, false, true, || true), Ritual);
+        assert_eq!(price_shortcut_target(true, false, false, false, || true), Ritual);
+        assert_eq!(price_shortcut_target(true, true, false, true, || false), Ritual);
+        assert_eq!(price_shortcut_target(true, false, false, true, || false), CloseStash);
+        assert_eq!(price_shortcut_target(true, false, true, false, || false), CloseRuneshaping);
+        assert_eq!(price_shortcut_target(false, false, false, false, || panic!("Ritual was not requested")), Detect);
+    }
+
+    #[test]
     fn clicks_on_tabs_or_in_the_world_are_outside_stash_contents() {
         assert!(outside_stash_contents((938, 190), (100, 100)));
         assert!(outside_stash_contents((1200, 650), (100, 100)));
@@ -1320,10 +1443,10 @@ mod tests {
         let up = [false; 256];
         let mut down = up;
         down[usize::from(b'Z')] = true;
-        assert!(shortcut_pressed((b'Z', false), (true, false, false), &down, &up));
-        assert!(!shortcut_pressed((b'Z', false), (true, false, true), &down, &up));
-        assert!(!shortcut_pressed((b'Z', false), (false, false, false), &down, &up));
-        assert!(!shortcut_pressed((b'Z', true), (true, true, false), &down, &down));
+        assert!(shortcut_pressed((b'Z', false, false), (true, false, false, false), &down, &up));
+        assert!(!shortcut_pressed((b'Z', false, false), (true, false, true, false), &down, &up));
+        assert!(!shortcut_pressed((b'Z', false, false), (false, false, false, false), &down, &up));
+        assert!(!shortcut_pressed((b'Z', true, false), (true, true, false, false), &down, &down));
     }
 
     #[test]

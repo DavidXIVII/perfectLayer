@@ -68,6 +68,36 @@ pub fn foreground_process_id() -> u32 {
     window_process_id(unsafe { GetForegroundWindow() } as usize)
 }
 
+pub fn over_currency_picker(process: u32, (x, y): (i32, i32)) -> bool {
+    use std::ptr::{null, null_mut};
+    use windows_sys::Win32::{
+        Foundation::RECT,
+        UI::WindowsAndMessaging::{FindWindowExW, GetWindowRect, IsWindowVisible},
+    };
+
+    let mut window = null_mut();
+    loop {
+        window = unsafe {
+            FindWindowExW(
+                null_mut(),
+                window,
+                null(),
+                windows_sys::core::w!("Price currency"),
+            )
+        };
+        if window.is_null() {
+            return false;
+        }
+        if window_process_id(window as usize) == process && unsafe { IsWindowVisible(window) } != 0
+        {
+            let mut bounds = RECT::default();
+            return (unsafe { GetWindowRect(window, &mut bounds) } != 0)
+                && (bounds.left..bounds.right).contains(&x)
+                && (bounds.top..bounds.bottom).contains(&y);
+        }
+    }
+}
+
 pub fn window_process_id(window: usize) -> u32 {
     let mut pid = 0;
     unsafe { GetWindowThreadProcessId(window as Handle, &mut pid) };
@@ -82,7 +112,12 @@ pub fn focus_settings_window(process_id: u32) -> bool {
     let mut window = null_mut();
     loop {
         window = unsafe {
-            FindWindowExW(null_mut(), window, null(), windows_sys::core::w!("CompanionIO Settings"))
+            FindWindowExW(
+                null_mut(),
+                window,
+                null(),
+                windows_sys::core::w!("CompanionIO Settings"),
+            )
         };
         if window.is_null() {
             return false;

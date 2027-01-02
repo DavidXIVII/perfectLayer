@@ -1,0 +1,221 @@
+@font-face {
+  font-family: Alegreya;
+  src: url("../../PoEOverlay/settings-tauri/ui/art/alegreya-latin.woff2");
+}
+:root {
+  --gold: #efc385;
+  --ink: #f2e4d4;
+  --muted: #c8b4a4;
+  --line: #513d30;
+  --edge: #8f654c;
+  --serif: Alegreya, Georgia, serif;
+  color: var(--ink);
+  background: #100f0e;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: auto;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#100f0e50, #100f0e99), url("../../PoEOverlay/settings-tauri/ui/art/Act5_OriathHarbourGameplay.webp") center / cover;
+}
+h1,h2,p { margin: 0; }
+h1,h2 { font: 600 23px/1.12 var(--serif); }
+button { cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible { outline: 2px solid #ffce86; outline-offset: 2px; }
+button:hover { color: #ffe6ad; }
+.preview,nav {
+  display: flex;
+  align-items: center;
+  padding: 9px 3vw;
+  background: #151311f7;
+  box-shadow: 0 0 26px #000a;
+  color: var(--muted);
+}
+.preview { gap: 12px; border-bottom: 1px solid var(--line); }
+.preview img { height: 38px; }
+.preview strong { font: small-caps 700 24px/1 var(--serif); color: var(--ink); }
+.preview span { border-left: 1px solid var(--line); padding-left: 16px; margin-left: 4px; }
+.preview small { margin-left: auto; font-size: 13px; }
+main { display: grid; place-items: center; align-content: center; gap: 32px; padding: 20px; position: relative; isolation: isolate; }
+#boards {
+  display: flex;
+  width: min(100%, 1690px);
+  gap: 28px;
+  justify-content: space-between;
+  align-items: center;
+}
+#boards section, #advanced, #detail {
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: #171514;
+  box-shadow: 0 16px 55px #000c, inset 0 0 0 3px #120f0d, inset 0 0 0 4px #513d30;
+}
+#boards section { width: min(49%, 790px); padding: 0 14px 15px; }
+#boards h2 { text-align: center; padding: 15px; font-variant: small-caps; color: var(--gold); letter-spacing: 1px; }
+.grid {
+  display: grid;
+  grid-template: repeat(5,1fr) / repeat(12,1fr);
+  aspect-ratio: 12/5;
+  border: 1px solid #65503c;
+  background: linear-gradient(#493c3266 1px, transparent 1px), linear-gradient(90deg,#493c3266 1px,transparent 1px), #0e0e0e;
+  background-size: calc(100% / 12) 20%;
+}
+.grid button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #423b30;
+  background: radial-gradient(#292336,#14141c);
+}
+.grid img { position: absolute; width: 91%; height: 91%; object-fit: contain; }
+.grid button:hover, .grid .selected { background: #493520; border-color: #e8b463; }
+.qty { position: absolute; top: 0; left: 4px; color: white; font-weight: 600; text-shadow: 1px 1px 3px black; }
+.grid .price-marker { bottom: 2px; width: min(58px,96%); height: 17px; }
+#detail { position: relative; padding: 12px 22px; text-align: center; font-size: 14px; color: var(--muted); }
+main:has(#advanced[hidden]) { grid-template-rows: auto 176px; }
+#detail { align-self: start; }
+#detail strong { font: 600 21px var(--serif); color: var(--gold); display: block; }
+#detail b { color: var(--ink); }
+#detail table { margin: 4px 0; min-width: 245px; }
+#detail th { display: table-cell; color: var(--muted); }
+#detail :is(td,th) { padding: 3px 6px; }
+#detail :is(td,th):not(:first-child) { text-align: right; }
+#detail td:first-child { width: auto; }
+body:has(#advanced:not([hidden])) #boards {
+  position: absolute;
+  width: calc(100% - 44px);
+  opacity: .48;
+  filter: blur(1.5px);
+  z-index: -1;
+}
+#advanced {
+  width: min(878px,100%);
+  overflow: hidden;
+  background: #171514;
+  border-color: #ac8053;
+  box-shadow: 0 24px 90px #000e, 0 0 0 3px #100e0c, 0 0 0 4px #8f654c88;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 22px;
+  background: linear-gradient(90deg,#241c16d9,#201a16d4 60%,#241b15e6),url("../../PoEOverlay/settings-tauri/ui/art/ritual-rewards-header.png") center 45% / cover;
+  border-bottom: 1px solid var(--edge);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#53381c,#16120d 75%);
+  border: 1px solid #977044;
+  width: 64px;
+  height: 64px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 3px #130f0c, inset 0 0 0 4px #654729;
+}
+.icon img { width: 54px; height: 54px; object-fit: contain; }
+h1 { font-size: 30px; color: #ffdf87; }
+#base { margin-top: 3px; font-size: 14px; color: #decab6; }
+.league { margin-left: auto; text-align: right; font-size: 14px; }
+.league small, .estimate small, .labels,th {
+  display: block;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#close { font: 26px/1 "Segoe UI",sans-serif; margin-left: 8px; color: #e4c4a0; border: 1px solid #75593e; border-radius: 4px; width: 32px; height: 32px; }
+#close:hover { background: #533221; }
+.columns { display: grid; grid-template-columns: 1.1fr 1fr; }
+form { padding: 17px 22px 21px; display: flex; flex-direction: column; }
+.line, .estimate, .mod { display: flex; align-items: center; justify-content: space-between; }
+button[type=reset] { font-size: 13px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.labels { margin: 17px 0 3px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.mod { padding: 4px 0; gap: 10px; min-height: 39px; }
+.mod label { display: flex; gap: 12px; align-items: center; cursor: pointer; flex: 1; font-size: 14px; }
+.mod:has(:checked) label { color: #f5e8ce; }
+.mod:has(:disabled) label { color: #b6aaa0; }
+input { margin: 0; }
+input[type=checkbox] {
+  appearance: none; cursor: pointer; flex-shrink: 0; width: 17px; height: 17px;
+  border-radius: 3px; border: 1px solid #987b5a; background: #14110f; display: grid; place-items: center;
+}
+input:checked { background: #e5b379; border-color: #ffda95; }
+input:checked::before { content: ""; width: 8px; height: 4px; border: solid #25190d; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+input[type=number] { width: 62px; height: 30px; text-align: center; font: inherit; color: #ffe5ba; background: #100f0e; border: 1px solid #805f44; border-radius: 4px; appearance: textfield; }
+input::-webkit-inner-spin-button { appearance: none; }
+input:disabled { opacity: .47; }
+#explicit { margin-bottom: 19px; }
+button[type=submit] {
+  width: 100%; margin-top: auto; border: 1px solid #deac6d; border-radius: 5px;
+  color: #25170e; font-weight: 650; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: linear-gradient(#efca91,#c48a4c); box-shadow: inset 0 0 0 2px #70431566;
+}
+button[type=submit]:hover { filter: brightness(1.1); }
+button[type=submit]:disabled { opacity: .5; cursor: default; filter: none; }
+.results { border-left: 1px solid var(--line); background: #131211; padding: 20px 22px; }
+#trade-status { margin-bottom: 10px; padding: 7px 10px; border: 1px solid #715236; border-radius: 5px; color: var(--gold); font-size: 13px; }
+.estimate { background: linear-gradient(110deg,#33271c,#211d18); padding: 12px 16px; border-radius: 6px; border: 1px solid #715236; }
+#average { font: 600 27px/1.25 var(--serif); color: #ffda94; display: flex; gap: 8px; align-items: center; }
+#average img { width: 28px; }
+#count { font-size: 13px; color: #e7ceb0; text-align: right; max-width: 112px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; margin-top: 11px; }
+th { display: table-cell; padding: 6px; }
+td { border-top: 1px solid #392e25; padding: 7px 6px; }
+td:first-child { font-weight: 600; color: var(--gold); width: 31%; }
+td img { width: 21px; vertical-align: middle; margin-right: 8px; }
+th:last-child,td:last-child { text-align: right; color: var(--muted); }
+tbody tr:hover { background: #2b2520; }
+#empty { padding: 20px 6px; color: var(--muted); }
+nav { border-top: 1px solid var(--line); justify-content: center; gap: 8px; flex-wrap: wrap; }
+nav button { padding: 9px 16px; border: 1px solid transparent; border-radius: 5px; font-size: 13px; }
+kbd { font: 600 12px "Segoe UI",sans-serif; display: inline-block; padding: 2px 6px; border: 1px solid #82674d; border-bottom-width: 2px; border-radius: 4px; background: #211e1b; }
+nav span { font-size: 14px; margin-left: 12px; font-weight: 500; }
+nav [aria-pressed=true] { color: #ffda94; background: #36271a; border-color: #815c39; }
+#simulate-limit { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) {
+  #boards { flex-direction: column; gap: 14px; }
+  #boards section { width: min(100%,680px); }
+  #boards h2 { padding: 8px; }
+  main { gap: 12px; }
+  body:has(#advanced:not([hidden])) #boards { display: none; }
+}
+@media (min-width: 791px) and (max-height: 799px) {
+  main { padding-block: 12px; gap: 14px; }
+  .preview, nav { padding-block: 5px; }
+  .item { padding-block: 10px; }
+  form, .results { padding-block: 14px; }
+  .labels { margin-top: 12px; }
+  .mod { min-height: 36px; padding-block: 3px; }
+  td { padding-block: 5px; }
+  .estimate { padding-block: 8px; }
+}
+@media (max-width: 790px) {
+  .preview span,.league { display: none; }
+  #close { margin-left: auto; flex-shrink: 0; }
+  .columns { grid-template-columns: 1fr; }
+  main { padding: 12px; }
+  .item { padding: 10px; gap: 10px; }
+  .icon { flex-shrink: 0; }
+  .results { border-left: none; border-top: 1px solid var(--line); }
+  nav { padding: 5px 0; gap: 0; position: sticky; bottom: 0; }
+  nav button { padding: 5px; font-size: 11px; }
+  nav span { display: block; margin: 4px 0 0; font-size: 12px; }
+  kbd { padding: 1px 4px; }
+  .grid .price-marker { font-size: clamp(8px,2vw,12px); height: auto; bottom: 0; }
+  .qty { font-size: 11px; }
+  h1 { font-size: 25px; }
+  .preview small { text-align: right; }
+  form,.results { padding: 14px; }
+}

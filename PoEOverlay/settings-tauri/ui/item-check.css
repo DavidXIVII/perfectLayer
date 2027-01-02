@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;
+  font: 15px/1.45 "Segoe UI", sans-serif;
+  color: #f2e4d4;
+  background: #171514;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; display: flex; flex-direction: column; height: 100dvh; }
+h1, h2, p { margin: 0; }
+h1, h2 { font: 600 24px/1.1 var(--item-serif); }
+h1 { font-size: 31px; color: #ffdf87; }
+#titlebar {
+  display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 15px 22px;
+  background: linear-gradient(90deg, #241c16ed, #241b15e6), url("./art/ritual-rewards-header.png") center / cover;
+  border-bottom: 1px solid #8f654c;
+}
+#base { margin-top: 5px; color: #decab6; }
+#conditions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 7px 0 0; font-size: 12px; }
+#conditions div { display: flex; gap: 5px; }
+#conditions dt { color: #c8b4a4; }
+#conditions dd { margin: 0; color: #f2e4d4; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border-radius: 5px; border: 1px solid #8f654c; background: #292119; padding: 6px 10px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #f4c584; outline-offset: 2px; }
+button:hover:enabled { filter: brightness(1.15); }
+button:disabled { opacity: .5; cursor: default; }
+#close { width: 34px; height: 34px; padding: 0; font: 26px/1 "Segoe UI", sans-serif; }
+main { display: grid; grid-template-columns: 1.1fr 1fr; flex: 1; min-height: 0; }
+form, .results { min-width: 0; min-height: 0; padding: 18px 22px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+#stats { min-height: 0; overflow: auto; padding: 3px 4px 3px 3px; }
+.results { background: #131211; border-left: 1px solid #513d30; overflow: auto; }
+.currency-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 10px; color: #decab6; font-size: 13px; }
+.currency-picker select { border: 1px solid #8f654c; border-radius: 5px; background: #292119; padding: 4px 7px; }
+fieldset { min-width: 0; margin: 0 0 13px; padding: 2px 0 0; border: 0; }
+legend { width: 100%; padding: 0 0 5px; border-bottom: 1px solid #513d30; }
+legend, th, .estimate div { color: #c8b4a4; font-size: 11px; font-weight: 650; letter-spacing: 1px; text-transform: uppercase; }
+.stat { display: flex; gap: 10px; justify-content: space-between; align-items: center; min-height: 37px; }
+.stat label { display: flex; flex: 1; align-items: start; gap: 10px; cursor: pointer; font-size: 14px; padding: 4px 0; }
+.property-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 0; font-size: 14px; }
+.property-inclusion { padding: 1px 6px; font-size: 11px; }
+.property-inclusion[aria-pressed=true] { color: #ffdda9; background: #3d2b1b; border-color: #bf8a51; }
+.minimum-controls { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+input[type=checkbox] { accent-color: #e5b379; width: 16px; height: 16px; margin: 2px 0; flex-shrink: 0; }
+input[type=number] { width: 65px; border: 1px solid #805f44; border-radius: 4px; background: #100f0e; padding: 3px; text-align: center; }
+input[type=range] { width: clamp(56px, 9vw, 104px); margin: 0; accent-color: #e5b379; }
+.minimum-controls input:disabled { opacity: .5; }
+#search {
+  width: 100%; margin-top: auto; flex-shrink: 0; padding: 9px; color: #21170d; font-weight: 650;
+  background: linear-gradient(#efca91, #c48a4c); border-color: #deac6d;
+}
+#status, #cooldown, #unsupported, #currency-error { color: #dbc2a9; font-size: 13px; margin-bottom: 10px; }
+#cooldown { padding: 8px; border: 1px solid #715236; border-radius: 5px; color: #ffda94; }
+.estimate { background: #2b231a; padding: 10px 14px; border: 1px solid #715236; border-radius: 6px; margin-bottom: 10px; }
+#average { color: #ffda94; font: 600 28px/1.2 var(--item-serif); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 14px; text-align: left; }
+th, td { padding: 6px 4px; overflow-wrap: anywhere; }
+td { border-top: 1px solid #392e25; }
+td:first-child { color: #efc385; }
+th:last-child, td:last-child { text-align: right; }
+#trade { font-size: 13px; color: #ffda94; }
+.stat-tag {
+  display: table;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border: 1px solid #64513e;
+  border-radius: 4px;
+  color: #dfc39e;
+  background: #30271e;
+  font-size: 11px;
+}
+@media (max-width: 720px) {
+  form, .results { padding: 14px; }
+}

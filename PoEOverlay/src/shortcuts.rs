@@ -2,7 +2,14 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 const DEFAULTS: &str = include_str!("../settings-tauri/ui/shortcut-defaults.json");
 pub const PRICE_ACTIONS: [&str; 3] = ["stash", "runeshape", "ritual"];
-const EXCLUSIVE: [&str; 4] = ["settings", "tooltip", "quickRegex", "lootFilter"];
+const EXCLUSIVE: [&str; 6] = [
+    "settings",
+    "tooltip",
+    "quickRegex",
+    "lootFilter",
+    "itemCheck",
+    "itemAdvanced",
+];
 
 pub type Bindings = BTreeMap<String, String>;
 
@@ -20,11 +27,29 @@ pub fn decode(data: &str) -> Result<Bindings, String> {
         }
     }
     if !bindings.contains_key("lootFilter") {
-        let keys = std::iter::once('F').chain('A'..='Z')
+        let keys = std::iter::once('F')
+            .chain('A'..='Z')
             .map(|key| format!("Ctrl+Shift+{key}"))
             .find(|candidate| !bindings.values().any(|saved| saved == candidate))
             .ok_or("Choose a shortcut for the loot filter editor.")?;
         bindings.insert("lootFilter".into(), keys);
+    }
+    for (action, preferred) in [("itemCheck", "Ctrl+Q"), ("itemAdvanced", "Ctrl+Alt+Q")] {
+        if !bindings.contains_key(action) {
+            let keys = std::iter::once(preferred.to_owned())
+                .chain(
+                    ["Ctrl+", "Ctrl+Alt+", "Ctrl+Shift+"]
+                        .into_iter()
+                        .flat_map(|prefix| {
+                            "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                                .chars()
+                                .map(move |key| format!("{prefix}{key}"))
+                        }),
+                )
+                .find(|candidate| !bindings.values().any(|saved| saved == candidate))
+                .ok_or("Choose a shortcut for item checks.")?;
+            bindings.insert(action.into(), keys);
+        }
     }
     if bindings.len() != PRICE_ACTIONS.len() + EXCLUSIVE.len()
         || PRICE_ACTIONS
@@ -32,7 +57,9 @@ pub fn decode(data: &str) -> Result<Bindings, String> {
             .chain(&EXCLUSIVE)
             .any(|action| bindings.get(*action).and_then(|keys| chord(keys)).is_none())
     {
-        return Err("Choose Ctrl or Ctrl+Shift with a letter, number, or Space for each shortcut.".into());
+        return Err(
+            "Choose Ctrl, Ctrl+Shift, or Ctrl+Alt with a letter, number, or Space for each shortcut.".into(),
+        );
     }
     let mut used: std::collections::BTreeSet<_> = PRICE_ACTIONS
         .iter()
@@ -47,14 +74,20 @@ pub fn decode(data: &str) -> Result<Bindings, String> {
     Ok(bindings)
 }
 
-pub fn chord(keys: &str) -> Option<(u8, bool)> {
+pub fn chord(keys: &str) -> Option<(u8, bool, bool)> {
     let key = keys.strip_prefix("Ctrl+")?;
     let (key, shift) = key
         .strip_prefix("Shift+")
         .map_or((key, false), |key| (key, true));
+    let (key, alt) = if shift {
+        (key, false)
+    } else {
+        key.strip_prefix("Alt+")
+            .map_or((key, false), |key| (key, true))
+    };
     match key.as_bytes() {
-        b"Space" => Some((b' ', shift)),
-        [byte] if byte.is_ascii_uppercase() || byte.is_ascii_digit() => Some((*byte, shift)),
+        b"Space" => Some((b' ', shift, alt)),
+        [byte] if byte.is_ascii_uppercase() || byte.is_ascii_digit() => Some((*byte, shift, alt)),
         _ => None,
     }
 }
@@ -83,18 +116,36 @@ mod tests {
     fn accepts_custom_chords_and_rejects_duplicate_or_invalid_bindings() {
         assert_eq!(
             chord(&decode(DEFAULTS).unwrap()["tooltip"]),
-            Some((b'Z', true))
+            Some((b'Z', true, false))
         );
         assert_eq!(
             chord(&decode(DEFAULTS).unwrap()["settings"]),
-            Some((b' ', true))
+            Some((b' ', true, false))
         );
         let custom = DEFAULTS.replace("Ctrl+Shift+Space", "Ctrl+Shift+8");
         assert_eq!(
             chord(&decode(&custom).unwrap()["settings"]),
-            Some((b'8', true))
+            Some((b'8', true, false))
         );
         assert!(decode(&DEFAULTS.replace("Ctrl+Shift+Space", "Ctrl+Z")).is_err());
         assert!(decode(&DEFAULTS.replace("Ctrl+Shift+Space", "Alt+C")).is_err());
+    }
+
+    #[test]
+    fn adds_item_check_shortcuts_without_conflicting_with_saved_bindings() {
+        let legacy = r#"{"settings":"Ctrl+Shift+Space","stash":"Ctrl+Z","runeshape":"Ctrl+Z","ritual":"Ctrl+Z","tooltip":"Ctrl+Shift+Z","quickRegex":"Ctrl+Shift+R","lootFilter":"Ctrl+Shift+F"}"#;
+        let bindings = decode(legacy).unwrap();
+        assert_eq!(bindings["itemCheck"], "Ctrl+Q");
+        assert_eq!(bindings["itemAdvanced"], "Ctrl+Alt+Q");
+
+        let with_conflicts = legacy
+            .replace("\"tooltip\":\"Ctrl+Shift+Z\"", "\"tooltip\":\"Ctrl+Q\"")
+            .replace(
+                "\"quickRegex\":\"Ctrl+Shift+R\"",
+                "\"quickRegex\":\"Ctrl+Alt+Q\"",
+            );
+        let migrated = decode(&with_conflicts).unwrap();
+        assert_ne!(migrated["itemCheck"], "Ctrl+Q");
+        assert_ne!(migrated["itemAdvanced"], "Ctrl+Alt+Q");
     }
 }

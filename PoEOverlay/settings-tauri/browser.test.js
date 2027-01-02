@@ -95,6 +95,156 @@ async function browser(t) {
   return { send, evaluate, origin };
 }
 
+test("Item Check waits for a search and keeps filters and results during cooldown", { timeout: 60000 }, async t => {
+  const { send, evaluate, origin } = await browser(t);
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    window.__ITEM_CHECK__ = {
+      name: "Doom Coil", baseType: "Amethyst Ring", rarity: "Rare", itemLevel: 82, displayCurrency: "divine",
+      corrupted: true, mirrored: false, sanctified: false,
+      properties: [{ key: "sockets", label: "Sockets", value: 2, minimum: 2, checked: false }],
+      totals: [
+        { key: "pseudo.pseudo_total_life", label: "Total maximum Life", value: 118, minimum: 106,
+          sources: 2, contributors: [0, 1], checked: false },
+        { key: "pseudo.pseudo_total_strength", label: "Total Strength", value: 11, minimum: 9,
+          sources: 1, contributors: [1], checked: false },
+      ],
+      modifiers: [
+        { index: 0, kind: "explicit", text: "+96 to maximum Life", minimum: 85, checked: true },
+        { index: 1, kind: "explicit", text: "+11 to Strength", minimum: 9, checked: false },
+      ],
+    };
+    window.searches = [];
+    window.tradeSelections = [];
+    window.windowActions = [];
+    window.currencyChanges = [];
+    window.__TAURI_INTERNALS__ = {
+      async invoke(command, payload) {
+        if (command === "request" && payload.action === "select_currency") {
+          window.currencyChanges.push(payload.payload.currency);
+          return true;
+        }
+        if (command === "window_action") {
+          window.windowActions.push(payload.action);
+          return;
+        }
+        if (command === "open_item_trade") {
+          window.tradeSelections.push(payload.selected);
+          return;
+        }
+        if (command !== "item_trade_search") throw Error(command);
+        window.searches.push(payload.selected);
+        if (window.searches.length === 2) return { status: "rate-limited", retryAfter: 17 };
+        return {
+          status: "ready", cached: false,
+          summary: { average: "1.3d", prices: { divine: "1.3d", exalted: "390e", chaos: "130c" } },
+          listings: [{ amount: 1.3, currency: "divine", seller: "Example", prices: { divine: "1.3d", exalted: "390e", chaos: "130c" } }],
+          unsupportedModifiers: [],
+          tradeUrl: "https://www.pathofexile.com/trade2/search/poe2/Standard/test",
+        };
+      }
+    };
+  ` });
+  await send("Page.navigate", { url: origin + "/item-check.html" });
+  await until(() => evaluate('document.querySelector("#name")?.textContent === "Doom Coil"'));
+  await checkControlNames(send, "Item Check");
+  assert.equal(await evaluate('document.querySelector(".stat-tag").textContent'), "Pseudo ×2");
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#conditions dd")].map(node=>node.textContent)'), ["Yes", "No", "No"]);
+  assert.equal(await evaluate('document.querySelector("fieldset:first-child input[type=checkbox]")'), null);
+  assert.equal(await evaluate('document.querySelector("fieldset:first-child .property-inclusion").textContent'), "Excluded");
+  assert.equal(await evaluate('document.querySelectorAll("fieldset:last-child .stat")[1].getBoundingClientRect().height > 0'), true);
+  assert.equal(await evaluate("window.searches.length"), 0);
+  await evaluate('document.querySelector("#search").click()');
+  await until(() => evaluate('document.querySelector("tbody tr") !== null'));
+  await evaluate(`{
+    const slider = document.querySelector("fieldset:last-child input[type=range]");
+    slider.value = "92";
+    slider.dispatchEvent(new Event("input"));
+    document.querySelector("#search").click();
+  }`);
+  await until(() => evaluate('!document.querySelector("#cooldown").hidden'));
+  assert.deepEqual(await evaluate(`[
+    searches, document.querySelector("#search").disabled,
+    document.querySelector("#average").textContent,
+    document.querySelector("fieldset:last-child input[type=number]").value,
+  ]`), [[[{ index: 0, min: 85 }], [{ index: 0, min: 92 }]], true, "1.3d", "92"]);
+  await evaluate(`{
+    const picker = document.querySelector("#display-currency");
+    picker.value = "exalted";
+    picker.dispatchEvent(new Event("change"));
+  }`);
+  await until(() => evaluate('document.querySelector("#average").textContent === "390e"'));
+  assert.deepEqual(await evaluate(`[
+    currencyChanges, document.querySelector("tbody td").textContent,
+    document.querySelector("tbody td").title, searches.length,
+    document.querySelector("#search").disabled,
+  ]`), [["exalted"], "390e", "1.3 divine", 2, true]);
+  await evaluate('document.querySelector("#search").click(); const afterWait = Date.now() + 17001; Date.now = () => afterWait');
+  await until(() => evaluate('!document.querySelector("#search").disabled'));
+  assert.equal(await evaluate("searches.length"), 2);
+  assert.equal(await evaluate('document.querySelector("#search").disabled'), false);
+  await evaluate(`{
+    const [level, sockets] = document.querySelectorAll(".property-inclusion");
+    level.click();
+    sockets.click();
+    const numeric = document.querySelector("fieldset:last-child input[type=number]");
+    numeric.value = "94";
+    numeric.dispatchEvent(new Event("input"));
+    document.querySelector("#trade").click();
+  }`);
+  assert.equal(await evaluate('document.querySelector("fieldset:last-child input[type=range]").value'), "94");
+  assert.deepEqual(await evaluate("tradeSelections"), [[{ property: "itemLevel", min: 82 }, { property: "sockets", min: 2 }, { index: 0, min: 94 }]]);
+  assert.deepEqual(await evaluate(`(() => {
+    const [life, strength] = document.querySelectorAll('fieldset:nth-last-child(2) input[type="checkbox"]');
+    const explicit = document.querySelector("fieldset:last-child");
+    const [flatLife, flatStrength] = explicit.querySelectorAll(".stat");
+    life.click();
+    const bothHidden = explicit.hidden && flatLife.hidden && flatStrength.hidden;
+    const minimumDisabled = flatLife.querySelector('input[type="number"]').disabled;
+    document.querySelector("#trade").click();
+    strength.click();
+    life.click();
+    const revealedLife = !explicit.hidden && !flatLife.hidden && flatStrength.hidden;
+    const restoredMinimum = flatLife.querySelector('input[type="number"]').value;
+    strength.click();
+    return [bothHidden, minimumDisabled, revealedLife, restoredMinimum, flatStrength.hidden];
+  })()`), [true, true, true, "94", false]);
+  assert.deepEqual(await evaluate("tradeSelections[1]"), [
+    { property: "itemLevel", min: 82 }, { property: "sockets", min: 2 },
+    { pseudo: "pseudo.pseudo_total_life", min: 106 },
+  ]);
+  assert.equal(await evaluate("searches.length"), 2);
+  assert.deepEqual(await evaluate(`(() => {
+    const checkbox = document.querySelector('input[type="checkbox"]');
+    checkbox.focus();
+    const keys = [{ key: "Escape" }, { key: " ", code: "Space" }, { key: " ", code: "Space", repeat: true }];
+    const handled = keys.map(key => !checkbox.dispatchEvent(new KeyboardEvent("keydown", {
+      ...key, bubbles: true, cancelable: true,
+    })));
+    return [handled, windowActions, checkbox.checked];
+  })()`), [[true, true, true], ["close", "close"], false]);
+});
+
+test("Item Check displays cached stack prices without sending a Trade request", { timeout: 60000 }, async t => {
+  const { send, evaluate, origin } = await browser(t);
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    window.__ITEM_CHECK__ = {
+      name: "Divine Orb", rarity: "Currency", marketSearch: false, catalogReady: false, cachedQuote: "20c",
+    };
+    window.invocations = [];
+    window.__TAURI_INTERNALS__ = { invoke: command => window.invocations.push(command) };
+  ` });
+  await send("Page.navigate", { url: origin + "/item-check.html" });
+  await until(() => evaluate('document.querySelector("#average")?.textContent === "20c"'));
+  assert.deepEqual(await evaluate(`[
+    document.querySelector("#price-label").textContent,
+    document.querySelector("#search").disabled,
+    document.querySelector("#trade").disabled,
+    window.invocations,
+  ]`), ["Cached unit price", true, true, []]);
+});
+
 test("Preview clipboard fallback restores focus after success and failure", { timeout: 60000 }, async t => {
   const { send, evaluate, origin } = await browser(t);
   await send("Page.navigate", { url: origin + "/index.html" });

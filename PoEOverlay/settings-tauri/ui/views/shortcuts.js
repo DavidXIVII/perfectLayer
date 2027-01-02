@@ -3,14 +3,16 @@ import defaults from "../shortcut-defaults.json" with { type: "json" };
 
 const labels = {
   settings: "Open Settings",
-  stash: "Show / Hide Stash Overlay",
+  stash: "Show / Hide Stash and Inventory Prices",
   runeshape: "Show / Hide Runeshaping Overlay",
   ritual: "Scan / Refresh Ritual Overlay",
   tooltip: "Scan Ritual unique tooltip",
   quickRegex: "Show / Hide Quick Regex Overlay",
   lootFilter: "Open Loot Filter Editor",
+  itemCheck: "Check hovered item price",
+  itemAdvanced: "Open detailed item search",
 };
-const options = ["Ctrl+", "Ctrl+Shift+"].flatMap(prefix =>
+const options = ["Ctrl+", "Ctrl+Shift+", "Ctrl+Alt+"].flatMap(prefix =>
   [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "Space"].map(key => prefix + key));
 
 export function createShortcutsView(desktop, message) {
@@ -50,7 +52,7 @@ export function createShortcutsView(desktop, message) {
     }
     function update() {
       const shared = new Set(["stash", "runeshape", "ritual"].map(action => form.elements[action].value));
-      const exclusive = ["settings", "tooltip", "quickRegex", "lootFilter"].map(action => form.elements[action].value);
+      const exclusive = ["settings", "tooltip", "quickRegex", "lootFilter", "itemCheck", "itemAdvanced"].map(action => form.elements[action].value);
       const duplicate = new Set(exclusive).size !== exclusive.length || exclusive.some(keys => shared.has(keys));
       submit.disabled = !desktop || saving || duplicate || selects.every(select => select.value === bindings[select.name]);
       status.textContent = duplicate ? "Only the Stash, Runeshaping, and Ritual toggles can share shortcuts." : "";
